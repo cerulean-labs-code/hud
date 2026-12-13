@@ -1,0 +1,224 @@
+/* "sunset": synthwave evening, with neon tubes over a sun going into the sea. */
+:root[data-theme='sunset'] {
+  color-scheme: dark;
+  --bg: #160833;
+  --surface: #24104a;
+  --text: #fff2fb;
+  --muted: #b49acb;
+  --accent: #ff4fa3;
+  --on-accent: #ffffff;
+  --border: #ff4fa3;
+  --danger: #ffd7ea;
+  --radius: 22px;
+  --font: 'Quicksand', system-ui, sans-serif;
+  --speed: 260ms;
+  /* Height of the horizon above the bottom edge: halfway up the palms. */
+  --horizon: 124px;
+  --dusk: linear-gradient(135deg, #ff9a3c, #ff4fa3 55%, #a23bd6);
+  --pink-glow: 0 0 8px rgb(255 79 163 / 0.85), 0 0 18px rgb(255 79 163 / 0.45);
+  --amber-glow: 0 0 8px rgb(255 160 70 / 0.85), 0 0 18px rgb(255 160 70 / 0.45);
+}
+
+[data-theme='sunset'] body { font-size: 1.15rem; font-weight: 600; }
+
+/* Titles in neon tubing, fading from amber to pink. */
+[data-theme='sunset'] :is(.brand, .heading, .panel h2) {
+  font-family: 'Monoton', var(--font);
+  font-weight: 400;
+  background: linear-gradient(#ffd36b 25%, #ff7a8a 55%, #ff4fd0 80%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 6px rgb(255 79 163 / 0.8));
+}
+
+/* Tasks are neon pills. One-offs glow pink; routines glow amber. */
+[data-theme='sunset'] .row {
+  --tube: #ff4fa3;
+  --glow: var(--pink-glow);
+  position: relative;
+  margin-bottom: 12px;
+  border: 2px solid var(--tube);
+  border-radius: 28px;
+  background: rgb(30 10 62 / 0.95);
+  box-shadow: var(--glow), inset 0 0 10px rgb(255 255 255 / 0.12);
+  color: var(--text);
+  animation: s-glide 600ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+[data-theme='sunset'] .row[data-saved='true'] { --tube: #ffa046; --glow: var(--amber-glow); }
+[data-theme='sunset'] .row:nth-child(2) { animation-delay: 80ms; }
+[data-theme='sunset'] .row:nth-child(3) { animation-delay: 160ms; }
+[data-theme='sunset'] .row:nth-child(n + 4) { animation-delay: 240ms; }
+[data-theme='sunset'] .row-main { padding-left: 22px; text-shadow: 0 0 8px rgb(255 140 220 / 0.6); }
+[data-theme='sunset'] .row .tile { margin-right: 8px; }
+
+/* Finished: the tube is switched off. */
+[data-theme='sunset'] .row[data-done='true'] {
+  border-color: #6b4a8c;
+  background: rgb(22 8 48 / 0.93);
+  box-shadow: none;
+  color: var(--muted);
+}
+[data-theme='sunset'] .row[data-done='true'] .row-main { text-shadow: none; }
+[data-theme='sunset'] .row[data-done='true'] .title { text-decoration-color: var(--accent); text-decoration-thickness: 2px; }
+
+/* Done: a wash of sunset light, a ring of neon and a sign that flickers on. */
+[data-theme='sunset'] .rad { position: absolute; inset: -2px; pointer-events: none; }
+[data-theme='sunset'] .wave { position: absolute; inset: 0; overflow: hidden; border-radius: 28px; }
+[data-theme='sunset'] .wave::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, #ff9a3c 35%, #ff4fa3 55%, #a23bd6 75%, transparent);
+  transform: translateX(-100%);
+  animation: s-wave 700ms ease-in-out forwards;
+}
+[data-theme='sunset'] .ripple {
+  position: absolute;
+  inset: 0;
+  border: 2px solid #ffd36b;
+  border-radius: 28px;
+  box-shadow: var(--amber-glow);
+  opacity: 0;
+  animation: s-ripple 800ms 200ms ease-out;
+}
+[data-theme='sunset'] .word {
+  position: absolute;
+  top: 50%;
+  right: 22px;
+  color: #fff;
+  font-family: 'Mr Dafoe', cursive;
+  font-size: 2.6rem;
+  font-weight: 400;
+  text-shadow: 0 0 6px #fff, 0 0 14px #ff4fa3, 0 0 28px #ff4fa3, 3px 3px 0 #5b1a8c;
+  white-space: nowrap;
+  opacity: 0;
+  animation: s-neon 1600ms 250ms linear;
+}
+
+/* Buttons are round, in sunset colors. */
+[data-theme='sunset'] :is(.chip, .hold, .tile, .option) {
+  border: 0;
+  border-radius: 999px;
+  background: var(--dusk);
+  color: #fff;
+  box-shadow: 0 0 10px rgb(255 79 163 / 0.6), inset 0 1px 0 rgb(255 255 255 / 0.5);
+}
+[data-theme='sunset'] :is(.chip, .hold, .tile, .option):active { transform: scale(0.92); filter: brightness(1.2); }
+[data-theme='sunset'] :is(.chip, .hold, .tile, .option):focus-visible { outline: 2px solid #ffd36b; outline-offset: 3px; }
+[data-theme='sunset'] .chip svg { width: 22px; height: 22px; }
+[data-theme='sunset'] .hold { min-height: 40px; border: 2px solid #ff4fa3; background: rgb(30 10 62 / 0.85); }
+[data-theme='sunset'] .hold::before { background: var(--dusk); opacity: 1; }
+[data-theme='sunset'] .hold > span { text-shadow: 0 0 6px rgb(0 0 0 / 0.6); }
+[data-theme='sunset'] .tile { width: 36px; height: 36px; }
+[data-theme='sunset'] .row .tile:not(:last-of-type) { background: transparent; border: 2px solid var(--tube); box-shadow: none; }
+[data-theme='sunset'] .row[data-done='true'] .tile { filter: saturate(0.35) brightness(0.7); }
+
+[data-theme='sunset'] :is(.add, .panel) {
+  border: 2px solid #a86bff;
+  border-radius: 28px;
+  background: rgb(30 10 62 / 0.82);
+  box-shadow: 0 0 10px rgb(168 107 255 / 0.7);
+}
+[data-theme='sunset'] .panel { border-radius: 22px; }
+[data-theme='sunset'] .add input { background: transparent; border: 0; padding-left: 16px; caret-color: var(--accent); }
+[data-theme='sunset'] .add input::placeholder { color: var(--muted); }
+[data-theme='sunset'] .add input:focus { outline: none; box-shadow: 0 2px 0 var(--accent); }
+[data-theme='sunset'] .panel h2 { font-size: 1.15rem; }
+[data-theme='sunset'] .option { padding-left: 18px; }
+[data-theme='sunset'] .option:not([aria-checked='true']) { border: 2px solid #6b4a8c; background: transparent; box-shadow: none; }
+
+/* Stripes that thin out, like the ones across the sun. */
+[data-theme='sunset'] .divider {
+  height: 22px;
+  margin: 14px 28px 18px;
+  background:
+    linear-gradient(#ffd36b, #ffd36b) 50% 0 / 100% 5px no-repeat,
+    linear-gradient(#ff8a5c, #ff8a5c) 50% 9px / 80% 4px no-repeat,
+    linear-gradient(#ff4fa3, #ff4fa3) 50% 16px / 58% 2px no-repeat;
+}
+
+/* The view: stars, a striped sun, the sea and two palms. */
+[data-theme='sunset'] .horizon-view {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background: linear-gradient(#0f0628 0, #2b0d52 35%, #7a1f6e calc(100% - var(--horizon) - 160px),
+    #d9466a calc(100% - var(--horizon) - 70px), #ff9a52 calc(100% - var(--horizon)));
+}
+[data-theme='sunset'] .horizon-view > * { position: absolute; }
+[data-theme='sunset'] .twinkles {
+  inset: 0 0 60%;
+  background-image:
+    radial-gradient(circle at 24px 30px, #fff 1px, transparent 1.6px),
+    radial-gradient(circle at 92px 96px, #ffd9f0 1px, transparent 1.6px),
+    radial-gradient(circle at 140px 50px, #fff 1.4px, transparent 2px);
+  background-size: 170px 130px;
+  animation: s-twinkle 4s ease-in-out infinite alternate;
+}
+/* The sun sits on the horizon, partly sunk, and is cut by widening slits. */
+[data-theme='sunset'] .sol {
+  left: 50%;
+  bottom: calc(var(--horizon) - 40px);
+  width: 250px;
+  height: 250px;
+  margin-left: -125px;
+  border-radius: 50%;
+  background: linear-gradient(#ffe77a, #ff8a4c 50%, #ff3d8f 80%);
+  filter: drop-shadow(0 0 30px rgb(255 120 110 / 0.7));
+  mask-image:
+    linear-gradient(#000 45%, transparent 45%),
+    repeating-linear-gradient(#000 0 13px, transparent 13px 20px);
+  mask-size: 100% 100%, 100% 200%;
+  animation: s-slits 3s linear infinite;
+}
+/* Water: broken bands of reflected light that shimmer side to side. */
+[data-theme='sunset'] .sea {
+  left: -10%;
+  right: -10%;
+  bottom: 0;
+  height: var(--horizon);
+  background: linear-gradient(#5a1668, #120526 80%);
+  border-top: 2px solid #ffb477;
+}
+[data-theme='sunset'] .sea::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(50% - 130px);
+  width: 260px;
+  background: repeating-linear-gradient(transparent 0 7px, rgb(255 140 110 / 0.55) 7px 10px, transparent 10px 17px);
+  clip-path: polygon(4% 0, 96% 0, 72% 100%, 28% 100%);
+  mask-image: linear-gradient(#000, transparent 90%);
+  animation: s-shimmer 2.6s ease-in-out infinite alternate;
+}
+[data-theme='sunset'] .palm { bottom: -24px; width: 150px; height: 275px; }
+[data-theme='sunset'] .palm.west { left: -52px; }
+[data-theme='sunset'] .palm.east { right: -56px; scale: -1 1; }
+[data-theme='sunset'] .crown { transform-origin: 60px 64px; animation: s-sway 5s ease-in-out infinite alternate; }
+[data-theme='sunset'] .east .crown { animation-delay: -2.4s; }
+
+@keyframes s-glide { from { opacity: 0; transform: translateX(-40px); } }
+@keyframes s-wave { to { transform: translateX(100%); } }
+@keyframes s-ripple { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(1.07, 1.5); } }
+@keyframes s-neon {
+  0%, 6%, 11% { opacity: 0; }
+  4%, 9%, 14%, 80% { opacity: 1; transform: translateY(-50%) rotate(-8deg); }
+  84% { opacity: 0.2; }
+  88% { opacity: 0.9; transform: translateY(-50%) rotate(-8deg); }
+  100% { opacity: 0; transform: translateY(-50%) rotate(-8deg); }
+}
+@keyframes s-twinkle { to { opacity: 0.35; } }
+@keyframes s-slits { from { mask-position: 0 0, 0 0; } to { mask-position: 0 0, 0 -20px; } }
+@keyframes s-shimmer { from { transform: translateX(-8px) scaleX(0.94); } to { transform: translateX(8px) scaleX(1.04); } }
+@keyframes s-sway { from { transform: rotate(-3deg); } to { transform: rotate(4deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-theme='sunset'] *,
+  [data-theme='sunset'] *::before,
+  [data-theme='sunset'] *::after { animation: none !important; transition: none !important; }
+  [data-theme='sunset'] .rad { display: none; }
+}

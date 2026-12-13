@@ -1,4 +1,4 @@
-/** Every item is in the library, on today's list, or both. */
+/** "Library" items are shown to the user as routines. Every item is in the library, on today's list, or both. */
 export interface Item {
   id: string;
   title: string;

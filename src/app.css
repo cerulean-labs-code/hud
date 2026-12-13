@@ -152,6 +152,8 @@ svg { width: 24px; height: 24px; flex: none; }
 
 .group { display: flex; gap: 8px; }
 
+.copyright { margin: 20px 0 8px; font-size: 0.8rem; text-align: center; opacity: 0.75; }
+
 .option {
   display: flex;
   align-items: center;

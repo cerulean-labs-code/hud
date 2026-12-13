@@ -40,7 +40,7 @@ export function ItemRow({ item, showAll, justCompleted, theme, onAction }: Props
 
       {showAll && (
         <button type="button" className="tile"
-          aria-label={inLibrary ? `Remove “${title}” from library` : `Save “${title}” to library`}
+          aria-label={inLibrary ? `Remove “${title}” from routines` : `Save “${title}” to routines`}
           onClick={() => onAction({ type: 'toggleLibrary', id })}>
           {inLibrary ? icons.fromLibrary : icons.toLibrary}
         </button>

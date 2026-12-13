@@ -8,7 +8,7 @@ export function Guide({ icons }: { icons: Theme['icons'] }) {
       <section className="panel">
         <h2>Your day</h2>
         <p>The main screen is today’s checklist. Tap a task to mark it done, and tap it again to undo.</p>
-        <p>One-off tasks sit above the line, newest first. Library tasks sit below it.</p>
+        <p>One-off tasks sit above the line, newest first. Routines sit below it.</p>
       </section>
 
       <section className="panel">
@@ -21,23 +21,30 @@ export function Guide({ icons }: { icons: Theme['icons'] }) {
       </section>
 
       <section className="panel">
-        <h2>Library</h2>
-        <p>Keep your regular chores in the library so you don’t have to retype them.</p>
-        <p>{tile(icons.toLibrary)} saves a one-off task to the library.</p>
-        <p>{tile(icons.fromLibrary)} turns a library task back into a one-off.</p>
-        <p>On the edit screen, tap a library task to switch it on or off for today. Faded tasks are off.</p>
+        <h2>Routines</h2>
+        <p>Save your regular chores as routines so you don’t have to retype them.</p>
+        <p>{tile(icons.toLibrary)} saves a one-off task as a routine.</p>
+        <p>{tile(icons.fromLibrary)} turns a routine back into a one-off.</p>
+        <p>On the edit screen, tap a routine to switch it on or off for today. Faded routines are off.</p>
       </section>
 
       <section className="panel">
         <h2>New day</h2>
         <p>On the edit screen, press and hold “Hold to reset”.</p>
-        <p>Finished one-off tasks are removed and everything else is unchecked. Unfinished one-offs stay, and library tasks stay on or off as you left them.</p>
+        <p>Finished one-off tasks are removed and everything else is unchecked. Unfinished one-offs stay, and routines stay on or off as you left them.</p>
       </section>
 
       <section className="panel">
         <h2>Your data</h2>
         <p>Tasks are saved only on this device. Clearing your browser’s site data erases them.</p>
       </section>
+
+      <section className="panel">
+        <h2>About</h2>
+        <p>This app was created by Dave Berzack. I hope you enjoy using it!</p>
+      </section>
+
+      <p className="copyright">© 2026 Dave Berzack</p>
     </div>
   );
 }

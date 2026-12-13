@@ -1,0 +1,190 @@
+/* "noir": typed case files on a detective's desk, late at night. */
+:root[data-theme='noir'] {
+  color-scheme: dark;
+  --bg: #11100f;
+  --surface: #e6dabd;
+  --text: #e9e0c9;
+  --muted: #9d9480;
+  --accent: #e6dabd;
+  --on-accent: #17140f;
+  --border: #6d6451;
+  --danger: #f3e7cb;
+  --ink: #221d15;
+  --blood: #a32420;
+  --radius: 2px;
+  --font: 'Special Elite', 'Courier New', monospace;
+  --speed: 220ms;
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .32 0 0 0 0 .24 0 0 0 0 .12 0 0 0 .25 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Titles in marquee lettering. */
+[data-theme='noir'] :is(.brand, .heading, .panel h2) {
+  font-family: 'Limelight', Georgia, serif;
+  font-weight: 400;
+}
+[data-theme='noir'] :is(.brand, .heading) { color: var(--text); text-shadow: 0 0 14px rgb(233 224 201 / 0.35), 3px 3px 0 #000; }
+[data-theme='noir'] .brand { animation: n-flicker 7s linear infinite; }
+
+/* Case files. One-off tasks are loose notes; library tasks are manila folders with a tab. */
+[data-theme='noir'] .row {
+  position: relative;
+  margin-bottom: 10px;
+  border: 0;
+  border-radius: 2px;
+  background: var(--grain), #ece3cc;
+  color: var(--ink);
+  box-shadow: 0 6px 10px rgb(0 0 0 / 0.65);
+  rotate: -0.5deg;
+  animation: n-deal 380ms ease-out backwards;
+}
+[data-theme='noir'] .row:nth-child(even) { rotate: 0.45deg; }
+[data-theme='noir'] .row:nth-child(2) { animation-delay: 60ms; }
+[data-theme='noir'] .row:nth-child(3) { animation-delay: 120ms; }
+[data-theme='noir'] .row:nth-child(n + 4) { animation-delay: 180ms; }
+[data-theme='noir'] .row[data-saved='true'] { margin-top: 18px; background: var(--grain), #cfb37c; }
+[data-theme='noir'] .row[data-saved='true']::before {
+  content: '';
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  width: 96px;
+  height: 9px;
+  background: var(--grain), #cfb37c;
+  clip-path: polygon(0 0, 85% 0, 100% 100%, 0 100%);
+}
+[data-theme='noir'] .row-main { padding-left: 16px; }
+
+/* Closed cases fade to old paper and keep their stamp. */
+[data-theme='noir'] .row[data-done='true'] { background: var(--grain), #91897a; color: #3b362c; box-shadow: 0 2px 4px rgb(0 0 0 / 0.6); }
+[data-theme='noir'] .row[data-done='true']::before { background: var(--grain), #91897a; }
+[data-theme='noir'] .row[data-done='true']::after { content: 'Case Closed'; }
+[data-theme='noir'] .row[data-done='true']::after,
+[data-theme='noir'] .stamp {
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  padding: 3px 8px;
+  border: 3px double var(--blood);
+  color: var(--blood);
+  font-family: var(--font);
+  font-size: 1rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0.9;
+  transform: translateY(-50%) rotate(-9deg);
+}
+/* In the edit screen the stamp sits clear of the row's buttons. */
+[data-theme='noir'] .row:has(.tile)::after,
+[data-theme='noir'] .row:has(.tile) .stamp { right: 100px; }
+
+/* Closing a case: the stamp slams down, the file jolts and ink flies. */
+[data-theme='noir'] .row[data-just-completed='true']::after { display: none; }
+[data-theme='noir'] .row[data-just-completed='true'] .row-main { animation: n-thud 300ms 260ms ease-out; }
+[data-theme='noir'] .verdict { position: absolute; inset: 0; pointer-events: none; }
+[data-theme='noir'] .stamp { animation: n-slam 420ms cubic-bezier(0.6, 0, 1, 0.4) backwards; }
+[data-theme='noir'] .splat {
+  position: absolute;
+  top: 50%;
+  right: 74px;
+  border-radius: 50%;
+  background: var(--blood);
+  opacity: 0;
+  animation: n-splat 700ms 300ms ease-out;
+}
+
+/* Buttons: black with cream lettering. */
+[data-theme='noir'] :is(.chip, .hold, .tile, .option) {
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  background: #1a1713;
+  color: var(--text);
+  box-shadow: 0 3px 6px rgb(0 0 0 / 0.55);
+}
+[data-theme='noir'] :is(.chip, .hold, .tile, .option):active { transform: translateY(2px); box-shadow: none; }
+[data-theme='noir'] .chip svg { width: 22px; height: 22px; }
+[data-theme='noir'] .hold { min-height: 40px; background: #7c1a17; border-color: #c4524a; }
+[data-theme='noir'] .hold::before { background: #f3e7cb; opacity: 0.35; }
+[data-theme='noir'] .tile { width: 36px; height: 36px; }
+[data-theme='noir'] .row .tile:last-of-type { background: #7c1a17; border-color: #7c1a17; }
+
+/* Paper for the add bar and the guide and style pages. */
+[data-theme='noir'] :is(.add, .panel) {
+  border: 0;
+  border-radius: 2px;
+  background: var(--grain), var(--surface);
+  color: var(--ink);
+  box-shadow: 0 6px 12px rgb(0 0 0 / 0.65);
+}
+[data-theme='noir'] .add input {
+  background: transparent;
+  border: 0;
+  border-bottom: 2px dotted #6d6451;
+  border-radius: 0;
+  color: var(--ink);
+  caret-color: var(--blood);
+}
+[data-theme='noir'] .add input::placeholder { color: #7a705b; }
+[data-theme='noir'] .add input:focus { outline: none; border-bottom: 2px solid var(--blood); }
+[data-theme='noir'] .panel h2 { padding-bottom: 4px; border-bottom: 2px solid var(--blood); }
+[data-theme='noir'] .option { text-transform: uppercase; letter-spacing: 0.12em; }
+[data-theme='noir'] .option[aria-checked='true'] { background: #7c1a17; border-color: #7c1a17; }
+
+/* Evidence string between two pins. */
+[data-theme='noir'] .divider {
+  height: 12px;
+  margin: 12px 8px 14px;
+  background:
+    radial-gradient(circle at 6px 6px, #e0665c 0, var(--blood) 4px, transparent 6px),
+    radial-gradient(circle at calc(100% - 6px) 6px, #e0665c 0, var(--blood) 4px, transparent 6px),
+    linear-gradient(var(--blood), var(--blood)) center / calc(100% - 12px) 2px no-repeat;
+}
+
+/* The room: light through blinds and the odd flash of lightning. */
+[data-theme='noir'] .office {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background: radial-gradient(90% 60% at 75% 10%, #3a362e, var(--bg) 80%);
+}
+[data-theme='noir'] .office > * { position: absolute; }
+[data-theme='noir'] .blinds {
+  inset: -30%;
+  background: repeating-linear-gradient(transparent 0 26px, rgb(240 228 196 / 0.05) 34px 52px, transparent 60px 68px);
+  rotate: -24deg;
+  animation: n-sway 14s ease-in-out infinite alternate;
+}
+[data-theme='noir'] .lightning { inset: 0; background: #dfe6f5; opacity: 0; animation: n-lightning 13s linear infinite; }
+[data-theme='noir'] .vignette { inset: 0; background: radial-gradient(120% 90% at 50% 40%, transparent 45%, rgb(0 0 0 / 0.75)); }
+
+@keyframes n-deal { from { opacity: 0; transform: translateX(40px) rotate(4deg); } }
+@keyframes n-slam {
+  from { opacity: 0; transform: translateY(-50%) rotate(-24deg) scale(3.2); }
+  60% { opacity: 1; }
+  to { transform: translateY(-50%) rotate(-9deg) scale(1); }
+}
+@keyframes n-thud {
+  20% { transform: translate(-3px, 4px) scale(0.98); }
+  45% { transform: translate(3px, -2px); }
+  70% { transform: translate(-1px, 1px); }
+}
+@keyframes n-splat {
+  from { opacity: 1; transform: translate(0, -50%) scale(0.4); }
+  40% { opacity: 1; transform: translate(var(--x), var(--y)); }
+  to { opacity: 0; transform: translate(var(--x), var(--y)); }
+}
+@keyframes n-flicker { 0%, 91%, 94%, 97%, 100% { opacity: 1; } 92%, 96% { opacity: 0.45; } }
+@keyframes n-sway { to { transform: translateY(46px); } }
+@keyframes n-lightning { 0%, 86%, 88%, 90%, 100% { opacity: 0; } 87% { opacity: 0.16; } 89% { opacity: 0.09; } }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-theme='noir'] *,
+  [data-theme='noir'] *::before,
+  [data-theme='noir'] *::after { animation: none !important; transition: none !important; }
+  [data-theme='noir'] :is(.verdict, .lightning) { display: none; }
+  [data-theme='noir'] .row[data-just-completed='true']::after { display: block; }
+}
