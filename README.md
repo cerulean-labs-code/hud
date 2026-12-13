@@ -1,6 +1,36 @@
-# HUD
+# H.U.D. Tracker
 
-A daily checklist PWA. Data is stored in the browser's `localStorage`.
+A simple daily checklist for tasks and chores, built for phones and dressed up like
+a video game menu.
+
+**Try it:** <https://hud.daveberzack.com>
+
+Planning a day should be quick. Keep your regular chores as **routines** and switch
+on the ones you want today, then add any one-off tasks on top. Tap a task to mark it
+done, and reset when you're ready for a new day.
+
+## Features
+
+- **Today's list**, with one-off tasks above (newest first) and routines below.
+- **Routines** you can switch on or off for the day without retyping them.
+- **Press-and-hold reset**, which removes finished one-off tasks and unchecks the
+  rest. Unfinished one-offs carry over.
+- **Copy to clipboard**, as a plain text list of all your tasks.
+- **Themes**, each with its own look, background and completion animation:
+  cyber, vanilla, dark, quest, arcade, noir, dojo, bling and sunset.
+- **Installable and offline.** It's a progressive web app (PWA), so it can live on
+  your home screen.
+- **Built-in guide**, behind the ? button on the edit screen.
+
+## Your data
+
+Tasks and your theme choice are saved in the browser's `localStorage`. There is no
+account, server or sync, so each device keeps its own list, and clearing the site's
+data erases it.
+
+## Built with
+
+React, TypeScript and Vite, with `vite-plugin-pwa` for installing and offline use.
 
 ## Develop
 
@@ -16,7 +46,7 @@ Settings → Pages, set **Source** to **GitHub Actions**.
 
 ## Install on Android
 
-Open the Pages URL in Chrome, then menu (⋮) → **Add to Home screen** → **Install**.
+Open <https://hud.daveberzack.com> in Chrome, then menu (⋮) → **Add to Home screen** → **Install**.
 
 ## Adding a skin
 
