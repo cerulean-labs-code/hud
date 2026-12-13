@@ -1,0 +1,344 @@
+:root[data-theme='cyberpunk'] {
+  color-scheme: dark;
+  --bg: #03060c;
+  --surface: #071322;
+  --text: #dff6ff;
+  --muted: #5f9fc4;
+  --accent: #19c8ff;
+  --on-accent: #021018;
+  --border: #137fb8;
+  --danger: #19c8ff;
+  --radius: 0;
+  --font: 'Rajdhani', system-ui, sans-serif;
+  --speed: 220ms;
+  --glow: rgb(25 200 255 / 0.55);
+}
+
+[data-theme='cyberpunk'] body { font-size: 1.15rem; font-weight: 500; letter-spacing: 0.03em; }
+
+/* Chiseled corners: --shape fills a block, --ring outlines it. */
+[data-theme='cyberpunk'] :is(.row, .chip, .hold, .add, .tile, .burst) {
+  --cut: 14px;
+  --line: 1.5px;
+  --shape: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)),
+    calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+  --ring: polygon(evenodd,
+    var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%,
+    0 100%, 0 var(--cut), var(--cut) 0,
+    calc(var(--cut) + var(--line) * .4) var(--line),
+    var(--line) calc(var(--cut) + var(--line) * .4),
+    var(--line) calc(100% - var(--line)),
+    calc(100% - var(--cut) - var(--line) * .4) calc(100% - var(--line)),
+    calc(100% - var(--line)) calc(100% - var(--cut) - var(--line) * .4),
+    calc(100% - var(--line)) var(--line),
+    calc(var(--cut) + var(--line) * .4) var(--line));
+}
+
+/* Rows. The shapes are drawn on pseudo-elements so the glow is not clipped. */
+[data-theme='cyberpunk'] .row {
+  position: relative;
+  isolation: isolate;
+  margin-bottom: 10px;
+  background: none;
+  border: 0;
+  color: var(--text);
+  filter: drop-shadow(0 0 5px var(--glow));
+  transition: opacity var(--speed), filter 400ms;
+  animation: cp-boot 450ms ease-out backwards;
+}
+[data-theme='cyberpunk'] .row:nth-child(2) { animation-delay: 50ms; }
+[data-theme='cyberpunk'] .row:nth-child(3) { animation-delay: 100ms; }
+[data-theme='cyberpunk'] .row:nth-child(4) { animation-delay: 150ms; }
+[data-theme='cyberpunk'] .row:nth-child(n + 5) { animation-delay: 200ms; }
+
+[data-theme='cyberpunk'] .row::before,
+[data-theme='cyberpunk'] .row::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+/* Fill: the right half is the open state, the left half the done state. */
+[data-theme='cyberpunk'] .row::before {
+  clip-path: var(--shape);
+  background:
+    linear-gradient(90deg, rgb(6 40 66 / 0.65) 0, rgb(2 20 36 / 0.65) 50%, rgb(0 0 0 / 0.6) 50%, rgb(0 0 0 / 0.6) 100%)
+    100% 0 / 200% 100%;
+  transition: background-position 420ms cubic-bezier(0.7, 0, 0.2, 1);
+}
+/* Outline, plus a solid bar down the left edge. */
+[data-theme='cyberpunk'] .row::after {
+  clip-path: var(--ring);
+  background: var(--accent);
+  box-shadow: inset 5px 0 var(--accent);
+}
+
+[data-theme='cyberpunk'] .row[data-done='true'] { color: var(--muted); filter: drop-shadow(0 0 1px var(--glow)); }
+[data-theme='cyberpunk'] .row[data-done='true']::before { background-position: 0 0; }
+[data-theme='cyberpunk'] .row[data-done='true']::after { background: #15628f; box-shadow: inset 5px 0 #15628f; }
+
+[data-theme='cyberpunk'] .row-main { padding-left: 20px; }
+[data-theme='cyberpunk'] .title { text-shadow: 0 0 8px var(--glow); }
+[data-theme='cyberpunk'] .row[data-done='true'] .title { text-decoration: none; text-shadow: none; }
+
+/* A strike line that can draw itself across each line of the title. */
+[data-theme='cyberpunk'] .label {
+  background: linear-gradient(var(--accent), var(--accent)) 0 55% / 0 2px no-repeat;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  transition: background-size 200ms;
+}
+[data-theme='cyberpunk'] .row[data-done='true'] .label { background-size: 100% 2px; }
+
+[data-theme='cyberpunk'] .tile { --cut: 9px; border-radius: 0; clip-path: var(--shape); }
+[data-theme='cyberpunk'] .row[data-done='true'] .tile { background: #15628f; }
+[data-theme='cyberpunk'] .tile:focus-visible { outline-color: var(--on-accent); outline-offset: -5px; }
+
+/* Marking done: jolt, glitch, beam, shockwave, sparks and a stamp. */
+[data-theme='cyberpunk'] .row[data-just-completed='true'] .row-main { animation: cp-jolt 360ms steps(2, end); }
+[data-theme='cyberpunk'] .row[data-just-completed='true'] .title { animation: cp-glitch 480ms steps(2, end); }
+[data-theme='cyberpunk'] .row[data-just-completed='true'] .label {
+  animation: cp-strike 320ms 260ms cubic-bezier(0.6, 0, 0.2, 1) backwards;
+}
+
+[data-theme='cyberpunk'] .burst { position: absolute; inset: 0; pointer-events: none; }
+[data-theme='cyberpunk'] .beam { position: absolute; inset: 0; overflow: hidden; clip-path: var(--shape); }
+[data-theme='cyberpunk'] .beam::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 55%, rgb(25 200 255 / 0.6) 85%, #fff 98%, transparent);
+  transform: translateX(-100%);
+  animation: cp-sweep 460ms cubic-bezier(0.7, 0, 0.2, 1) forwards;
+}
+[data-theme='cyberpunk'] .shockwave {
+  position: absolute;
+  inset: 0;
+  background: #9ce9ff;
+  clip-path: var(--ring);
+  opacity: 0;
+  animation: cp-shockwave 520ms 240ms ease-out;
+}
+[data-theme='cyberpunk'] .spark {
+  position: absolute;
+  top: 50%;
+  width: 3px;
+  height: 10px;
+  background: #bff1ff;
+  box-shadow: 0 0 8px 2px var(--accent);
+  opacity: 0;
+  animation: cp-spark 600ms 260ms ease-out;
+}
+[data-theme='cyberpunk'] .stamp {
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  padding: 2px 10px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+  opacity: 0;
+  animation: cp-stamp 1300ms 300ms steps(14, end);
+}
+
+/* Title: hollow letters with a glowing outline. */
+[data-theme='cyberpunk'] .brand {
+  font-family: 'Orbitron', var(--font);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: transparent;
+  -webkit-text-stroke: 1px var(--accent);
+}
+
+/* Controls */
+[data-theme='cyberpunk'] .header,
+[data-theme='cyberpunk'] .add { filter: drop-shadow(0 0 5px var(--glow)); }
+[data-theme='cyberpunk'] :is(.chip, .hold) {
+  position: relative;
+  border: 0;
+  clip-path: var(--shape);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+[data-theme='cyberpunk'] :is(.chip, .hold) { background: var(--accent); color: var(--on-accent); }
+[data-theme='cyberpunk'] .chip svg { stroke-width: 3.5; }
+/* Holding reset charges a white bar with a hot leading edge, and the label jitters. */
+[data-theme='cyberpunk'] .hold::before {
+  background: linear-gradient(90deg, #9ce9ff calc(100% - 10px), #fff 0);
+  opacity: 0.85;
+}
+[data-theme='cyberpunk'] .hold > span { position: relative; }
+[data-theme='cyberpunk'] .hold[data-holding='true'] > span {
+  display: inline-block;
+  animation: cp-charge 120ms steps(2, end) infinite;
+}
+[data-theme='cyberpunk'] .add::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  clip-path: var(--ring);
+  pointer-events: none;
+}
+
+/* The add block: an outlined panel holding the field and the + button. */
+[data-theme='cyberpunk'] .add { position: relative; isolation: isolate; border: 0; }
+[data-theme='cyberpunk'] .add::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: rgb(0 0 0 / 0.6);
+  clip-path: var(--shape);
+}
+[data-theme='cyberpunk'] .add input {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  padding: 0 10px;
+  caret-color: var(--accent);
+}
+[data-theme='cyberpunk'] .add input::placeholder { color: var(--muted); }
+/* The field's underline brightens in place of an outline. */
+[data-theme='cyberpunk'] .add input:focus { outline: none; border-color: #bff1ff; box-shadow: 0 1px 0 #bff1ff; }
+/* Clipping hides the usual outline, so focus is shown inside the shape. */
+[data-theme='cyberpunk'] :is(.chip, .hold):focus-visible { outline-color: var(--on-accent); outline-offset: -6px; }
+
+[data-theme='cyberpunk'] .list { overflow-x: hidden; padding-top: 6px; }
+
+[data-theme='cyberpunk'] .divider {
+  position: relative;
+  overflow: hidden;
+  height: 2px;
+  margin: 20px 4px;
+  /* Fades both ends, including the light that travels along the line. */
+  mask-image: linear-gradient(90deg, transparent, #000 25%, #000 75%, transparent);
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+}
+[data-theme='cyberpunk'] .divider::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 30%;
+  background: linear-gradient(90deg, transparent, #fff, transparent);
+  animation: cp-travel 3.2s linear infinite;
+}
+
+[data-theme='cyberpunk'] .empty { text-transform: uppercase; letter-spacing: 0.16em; }
+
+/* Background: perspective grid, falling data streams, scan bar and scanlines. */
+[data-theme='cyberpunk'] .backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background: radial-gradient(120% 70% at 50% 100%, #0a2a4a 0, var(--bg) 70%);
+}
+[data-theme='cyberpunk'] .backdrop > * { position: absolute; }
+[data-theme='cyberpunk'] .horizon {
+  left: -50%;
+  right: -50%;
+  bottom: 0;
+  height: 38%;
+  overflow: hidden;
+  perspective: 240px;
+  opacity: 0.5;
+  mask-image: linear-gradient(transparent, #000 70%);
+}
+[data-theme='cyberpunk'] .grid {
+  position: absolute;
+  inset: -100% 0 0;
+  transform-origin: bottom;
+  transform: rotateX(62deg);
+}
+[data-theme='cyberpunk'] .grid::before {
+  content: '';
+  position: absolute;
+  inset: -40px 0 0;
+  background-image:
+    /* Wide, soft-edged lines: the tilt shrinks them, and thin ones blink as they move. */
+    linear-gradient(transparent, rgb(25 200 255 / 0.4) 2px 3px, transparent 5px),
+    linear-gradient(90deg, rgb(25 200 255 / 0.35) 1px, transparent 1px);
+  background-size: 40px 40px;
+  animation: cp-grid 1.6s linear infinite;
+  will-change: transform;
+}
+[data-theme='cyberpunk'] .stream {
+  top: 0;
+  width: 1px;
+  height: 22vh;
+  background: linear-gradient(transparent, var(--accent));
+  opacity: 0.35;
+  transform: translateY(-30vh);
+  animation: cp-stream 8s linear infinite;
+}
+[data-theme='cyberpunk'] .scan {
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 120px;
+  background: linear-gradient(transparent, rgb(25 200 255 / 0.08), transparent);
+  transform: translateY(-120px);
+  animation: cp-scan 6s linear infinite;
+}
+[data-theme='cyberpunk'] .scanlines {
+  inset: 0;
+  background: repeating-linear-gradient(transparent 0 3px, rgb(0 0 0 / 0.35) 3px 4px);
+}
+
+@keyframes cp-boot {
+  from { opacity: 0; transform: translateX(-24px); clip-path: inset(-12px 100% -12px -12px); }
+  to { clip-path: inset(-12px -12px -12px -12px); }
+}
+@keyframes cp-jolt {
+  20% { transform: translateX(-5px); }
+  40% { transform: translateX(5px); }
+  60% { transform: translateX(-3px); }
+  80% { transform: translateX(2px); }
+}
+@keyframes cp-glitch {
+  0%, 60% { text-shadow: -4px 0 #ff2bd6, 4px 0 #00fff0; }
+  20%, 80% { text-shadow: 4px 0 #ff2bd6, -4px 0 #00fff0; transform: skewX(-12deg); }
+  40% { text-shadow: 0 0 12px #fff; }
+}
+@keyframes cp-charge {
+  0% { transform: translateX(-1px); text-shadow: -2px 0 #ff2bd6; }
+  100% { transform: translateX(1px); text-shadow: 2px 0 #fff; }
+}
+@keyframes cp-strike { from { background-size: 0 2px; } }
+@keyframes cp-sweep { to { transform: translateX(100%); } }
+@keyframes cp-shockwave {
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: 0; transform: scale(1.08, 1.6); }
+}
+@keyframes cp-spark {
+  from { opacity: 1; transform: translate(0, -50%); }
+  to { opacity: 0; transform: translate(var(--x), var(--y)) scaleY(0.3); }
+}
+@keyframes cp-stamp {
+  0% { opacity: 1; transform: translate(12px, -50%) scale(1.5); }
+  8% { opacity: 0.2; transform: translate(-4px, -50%); }
+  14%, 75% { opacity: 1; transform: translate(0, -50%); }
+  82% { opacity: 0.2; }
+  88% { opacity: 1; transform: translate(0, -50%); }
+  100% { opacity: 0; transform: translate(0, -50%); }
+}
+@keyframes cp-travel { from { transform: translateX(-100%); } to { transform: translateX(340%); } }
+@keyframes cp-grid { to { transform: translateY(40px); } }
+@keyframes cp-stream { to { transform: translateY(110vh); } }
+@keyframes cp-scan { to { transform: translateY(100vh); } }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-theme='cyberpunk'] *,
+  [data-theme='cyberpunk'] *::before,
+  [data-theme='cyberpunk'] *::after { animation: none !important; transition: none !important; }
+  [data-theme='cyberpunk'] :is(.burst, .stream, .scan) { display: none; }
+}
