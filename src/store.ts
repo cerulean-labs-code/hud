@@ -49,6 +49,23 @@ export function reducer(items: Item[], action: Action): Item[] {
   }
 }
 
+/** One-offs (newest first) and library items, in the order the screen shows them. */
+export function split(items: Item[]) {
+  return {
+    oneOffs: items.filter((item) => !item.inLibrary).reverse(),
+    library: items.filter((item) => item.inLibrary),
+  };
+}
+
+/** Plain text for the clipboard: the two lists with a line of dashes between them. */
+export function toText(items: Item[]) {
+  const { oneOffs, library } = split(items);
+  return [oneOffs, library]
+    .filter((list) => list.length > 0)
+    .map((list) => list.map((item) => item.title).join('\n'))
+    .join('\n---\n');
+}
+
 const STORAGE_KEY = 'hud';
 const VERSION = 1;
 

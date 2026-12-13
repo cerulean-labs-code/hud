@@ -3,6 +3,10 @@ import type { ComponentType, ReactNode } from 'react';
 export interface Theme {
   /** Sets data-theme on <html>; the theme's CSS is scoped to it. */
   id: string;
+  /** Shown in the style picker. */
+  name: string;
+  /** Background and accent colors, previewed in the style picker. */
+  swatch: [string, string];
   /** Color of the Android status bar. */
   themeColor: string;
   icons: {
@@ -14,6 +18,11 @@ export interface Theme {
     remove: ReactNode;
     edit: ReactNode;
     back: ReactNode;
+    help: ReactNode;
+    /** The export button, and its brief confirmation. */
+    copy: ReactNode;
+    copied: ReactNode;
+    style: ReactNode;
   };
   /** Optional effect drawn over a row at the moment it is marked done. */
   CompleteEffect?: ComponentType;

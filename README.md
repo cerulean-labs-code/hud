@@ -20,11 +20,10 @@ Open the Pages URL in Chrome, then menu (⋮) → **Add to Home screen** → **I
 
 ## Adding a skin
 
-Copy `src/themes/plain.tsx` and `plain.css`, give the theme a new `id`, and scope
-its CSS to `:root[data-theme='<id>']`. Then select it in `src/App.tsx`.
+Copy `src/themes/vanilla.tsx` and `vanilla.css`, give the theme a new `id` and
+`name`, and scope its CSS to `:root[data-theme='<id>']`. Then add it to the list in
+`src/themes/index.ts`, and it appears on the style screen.
 
 Rows expose `data-done`, `data-on-list`, `data-saved` and `data-just-completed`
 for styling and animation. A theme can also provide an `Effects` component (the
 background) and a `CompleteEffect` component (shown when a task is marked done).
-
-The active skin is `cyberpunk`.

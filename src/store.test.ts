@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { type Item, parse, reducer, serialize } from './store';
+import { type Item, parse, reducer, serialize, toText } from './store';
 
 const item = (change: Partial<Item> = {}): Item => ({
   id: 'a',
@@ -44,6 +44,22 @@ describe('reducer', () => {
       item({ id: 'b', inLibrary: true }),
       item({ id: 'c', inLibrary: true, onList: false }),
     ]);
+  });
+});
+
+describe('export', () => {
+  it('lists one-offs newest first, then library items, split by dashes', () => {
+    const items = [
+      item({ title: 'Old one-off' }),
+      item({ id: 'b', title: 'Dishes', inLibrary: true, onList: false }),
+      item({ id: 'c', title: 'New one-off', done: true }),
+    ];
+    expect(toText(items)).toBe('New one-off\nOld one-off\n---\nDishes');
+  });
+
+  it('leaves out the dashes when only one list has items', () => {
+    expect(toText([item()])).toBe('Dishes');
+    expect(toText([])).toBe('');
   });
 });
 

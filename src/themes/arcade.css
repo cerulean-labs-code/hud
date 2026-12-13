@@ -1,0 +1,259 @@
+/* "arcade": an 8-bit game menu with chunky pixel frames and primary colors. */
+:root[data-theme='arcade'] {
+  color-scheme: dark;
+  --bg: #0c0a2e;
+  --surface: #14113f;
+  --text: #ffffff;
+  --muted: #8b87c4;
+  --accent: #ffd21f;
+  --on-accent: #1a1200;
+  --border: #ffffff;
+  --danger: #ffffff;
+  --radius: 0;
+  --font: 'VT323', ui-monospace, monospace;
+  --speed: 120ms;
+  --display: 'Press Start 2P', ui-monospace, monospace;
+  --red: #e8334f;
+  --cyan: #2fd9f5;
+}
+
+[data-theme='arcade'] body { font-size: 1.5rem; line-height: 1.1; }
+[data-theme='arcade'] svg { shape-rendering: crispEdges; }
+
+/* Stepped corners, one "pixel" (--p) deep: --shape fills a block, --ring frames it. */
+[data-theme='arcade'] :is(.row, .chip, .hold, .tile, .add, .panel, .option, .swatch) {
+  --p: 4px;
+  --shape: polygon(var(--p) 0, calc(100% - var(--p)) 0, calc(100% - var(--p)) var(--p), 100% var(--p),
+    100% calc(100% - var(--p)), calc(100% - var(--p)) calc(100% - var(--p)), calc(100% - var(--p)) 100%,
+    var(--p) 100%, var(--p) calc(100% - var(--p)), 0 calc(100% - var(--p)), 0 var(--p), var(--p) var(--p));
+  --ring: polygon(evenodd, var(--p) 0, calc(100% - var(--p)) 0, calc(100% - var(--p)) var(--p), 100% var(--p),
+    100% calc(100% - var(--p)), calc(100% - var(--p)) calc(100% - var(--p)), calc(100% - var(--p)) 100%,
+    var(--p) 100%, var(--p) calc(100% - var(--p)), 0 calc(100% - var(--p)), 0 var(--p), var(--p) var(--p),
+    var(--p) 0,
+    var(--p) var(--p), calc(100% - var(--p)) var(--p), calc(100% - var(--p)) calc(100% - var(--p)),
+    var(--p) calc(100% - var(--p)), var(--p) var(--p));
+}
+
+/* Title: blocky, with a hard two-color drop shadow. */
+[data-theme='arcade'] :is(.brand, .heading, .panel h2) { font-family: var(--display); font-weight: 400; }
+[data-theme='arcade'] .brand {
+  font-size: min(22px, calc((100vw - 96px) / 14.2));
+  color: var(--accent);
+  text-shadow: 3px 3px 0 var(--red), 6px 6px 0 #000;
+}
+[data-theme='arcade'] .heading { font-size: 1rem; color: var(--accent); text-shadow: 3px 3px 0 var(--red); }
+
+/* Framed blocks: rows, the add bar and panels share one construction. */
+[data-theme='arcade'] :is(.row, .add, .panel) {
+  --frame: var(--border);
+  position: relative;
+  isolation: isolate;
+  border: 0;
+  background: none;
+  filter: drop-shadow(5px 5px 0 rgb(0 0 0 / 0.75));
+}
+[data-theme='arcade'] :is(.row, .add, .panel)::before,
+[data-theme='arcade'] :is(.row, .add, .panel)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--surface);
+  clip-path: var(--shape);
+  pointer-events: none;
+}
+[data-theme='arcade'] :is(.row, .add, .panel)::after { background: var(--frame); clip-path: var(--ring); }
+
+/* One-off tasks are framed yellow, library tasks cyan. */
+[data-theme='arcade'] .row {
+  --frame: var(--accent);
+  margin-bottom: 12px;
+  color: var(--text);
+  animation: a-drop 360ms steps(6, end) backwards;
+}
+[data-theme='arcade'] .row[data-saved='true'] { --frame: var(--cyan); }
+[data-theme='arcade'] .row:nth-child(2) { animation-delay: 60ms; }
+[data-theme='arcade'] .row:nth-child(3) { animation-delay: 120ms; }
+[data-theme='arcade'] .row:nth-child(n + 4) { animation-delay: 180ms; }
+[data-theme='arcade'] .row-main { padding-left: 16px; }
+[data-theme='arcade'] .row[data-done='true'] { --frame: #4d4984; color: var(--muted); }
+[data-theme='arcade'] .row[data-done='true']::before { background: #0f0d2c; }
+
+/* Buttons: beveled like cabinet buttons, and pushed in when pressed. */
+[data-theme='arcade'] :is(.chip, .hold, .tile, .option) {
+  border: 0;
+  clip-path: var(--shape);
+  box-shadow: inset 4px 4px 0 rgb(255 255 255 / 0.45), inset -4px -4px 0 rgb(0 0 0 / 0.35);
+}
+[data-theme='arcade'] :is(.chip, .hold, .tile, .option):active {
+  box-shadow: inset 4px 4px 0 rgb(0 0 0 / 0.35);
+  transform: translate(2px, 2px);
+}
+[data-theme='arcade'] :is(.chip, .hold, .tile, .option):focus-visible { outline: 3px solid #fff; outline-offset: -7px; }
+[data-theme='arcade'] .chip, [data-theme='arcade'] .chip-space { width: 40px; }
+[data-theme='arcade'] .chip { height: 40px; background: var(--accent); color: var(--on-accent); }
+[data-theme='arcade'] .chip svg { width: 18px; height: 18px; }
+[data-theme='arcade'] .hold {
+  min-height: 40px;
+  background: var(--red);
+  color: #fff;
+  font-family: var(--display);
+  font-size: 0.55rem;
+}
+[data-theme='arcade'] .hold::before { background: var(--accent); opacity: 0.8; }
+[data-theme='arcade'] .hold[data-holding='true']::before { transition-timing-function: steps(10, end); }
+[data-theme='arcade'] .hold > span { text-shadow: 2px 2px 0 #000; }
+
+[data-theme='arcade'] .tile { width: 36px; height: 36px; background: #44e06a; color: #06210d; }
+[data-theme='arcade'] .tile svg { width: 16px; height: 16px; }
+[data-theme='arcade'] .row .tile:last-of-type { background: var(--red); color: #fff; }
+[data-theme='arcade'] .add .tile { background: var(--accent); color: var(--on-accent); }
+[data-theme='arcade'] .row[data-done='true'] .tile { filter: saturate(0.35) brightness(0.7); }
+
+[data-theme='arcade'] .add input { background: #05041a; border: 0; padding: 0 10px; caret-color: var(--accent); }
+[data-theme='arcade'] .add input::placeholder { color: var(--muted); }
+[data-theme='arcade'] .add input:focus { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+[data-theme='arcade'] .panel { padding: 16px; margin-bottom: 14px; }
+[data-theme='arcade'] .panel h2 { color: var(--accent); font-size: 0.8rem; }
+[data-theme='arcade'] .option {
+  background: #2d2873;
+  font-family: var(--display);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+}
+[data-theme='arcade'] .option[aria-checked='true'] { background: var(--accent); color: var(--on-accent); }
+[data-theme='arcade'] .swatch { --p: 3px; border-radius: 0; clip-path: var(--shape); }
+
+[data-theme='arcade'] .divider {
+  height: 8px;
+  margin: 16px 4px 22px;
+  background: repeating-linear-gradient(90deg, var(--red) 0 16px, transparent 16px 24px);
+  animation: a-march 1.2s steps(6, end) infinite;
+}
+[data-theme='arcade'] .list { padding-top: 4px; padding-right: 16px; }
+[data-theme='arcade'] .empty { animation: a-blink 1.2s steps(1, end) infinite; }
+
+/* Completion: the row hops and flashes, a coin pops out and points float up. */
+[data-theme='arcade'] .row[data-just-completed='true'] .row-main { animation: a-hop 400ms steps(8, end); }
+[data-theme='arcade'] .bonus { position: absolute; inset: 0; pointer-events: none; }
+[data-theme='arcade'] .flash {
+  position: absolute;
+  inset: 4px;
+  background: #fff;
+  opacity: 0;
+  animation: a-flash 360ms steps(1, end);
+}
+[data-theme='arcade'] .bit {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  opacity: 0;
+  animation: a-bit 600ms steps(8, end);
+}
+[data-theme='arcade'] .coin {
+  position: absolute;
+  top: 50%;
+  right: 34px;
+  width: 36px;
+  height: 36px;
+  margin-top: -18px;
+  opacity: 0;
+  animation: a-coin 900ms steps(12, end);
+}
+[data-theme='arcade'] .coin svg { width: 100%; height: 100%; animation: a-spin 300ms steps(4, end) 3; }
+[data-theme='arcade'] .points {
+  position: absolute;
+  top: 50%;
+  right: 80px;
+  color: var(--accent);
+  font-family: var(--display);
+  font-size: 1rem;
+  text-shadow: 3px 3px 0 var(--red), 5px 5px 0 #000;
+  opacity: 0;
+  animation: a-points 1200ms 150ms steps(14, end);
+}
+
+/* Background: two layers of stars, pixel hills and a brick floor. */
+[data-theme='arcade'] .cabinet {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--bg);
+}
+[data-theme='arcade'] .cabinet > * { position: absolute; left: 0; }
+[data-theme='arcade'] .stars { top: -240px; width: 100%; height: calc(100% + 240px); }
+/* Each layer is a 240px tile holding a few stars. */
+[data-theme='arcade'] .stars.far {
+  background-image:
+    radial-gradient(circle at 20px 40px, #8a84d0 2px, transparent 2.5px),
+    radial-gradient(circle at 140px 110px, #8a84d0 2px, transparent 2.5px),
+    radial-gradient(circle at 80px 190px, #8a84d0 2px, transparent 2.5px),
+    radial-gradient(circle at 200px 160px, #8a84d0 1.5px, transparent 2px);
+  background-size: 240px 240px;
+  animation: a-scroll 24s linear infinite;
+}
+[data-theme='arcade'] .stars.near {
+  background-image:
+    radial-gradient(circle at 190px 30px, #fff 2.5px, transparent 3px),
+    radial-gradient(circle at 50px 130px, var(--cyan) 2.5px, transparent 3px);
+  background-size: 240px 240px;
+  animation: a-scroll 12s linear infinite;
+}
+[data-theme='arcade'] .hills {
+  bottom: 32px;
+  width: 100%;
+  height: 72px;
+  background: #1d1a5c;
+  clip-path: polygon(0 60%, 8% 60%, 8% 40%, 16% 40%, 16% 20%, 26% 20%, 26% 40%, 34% 40%, 34% 70%, 46% 70%,
+    46% 50%, 54% 50%, 54% 25%, 62% 25%, 62% 5%, 72% 5%, 72% 25%, 80% 25%, 80% 55%, 90% 55%, 90% 35%,
+    100% 35%, 100% 100%, 0 100%);
+}
+[data-theme='arcade'] .ground {
+  bottom: 0;
+  width: calc(100% + 32px);
+  height: 32px;
+  border-top: 4px solid #ff9d4d;
+  background:
+    linear-gradient(90deg, #3a1a10 4px, transparent 4px) 0 0 / 32px 14px,
+    linear-gradient(90deg, #3a1a10 4px, transparent 4px) 16px 14px / 32px 14px,
+    repeating-linear-gradient(transparent 0 10px, #3a1a10 10px 14px),
+    #b8552e;
+  background-repeat: repeat-x, repeat-x, repeat, repeat;
+  animation: a-ground 1.6s linear infinite;
+}
+
+@keyframes a-drop { from { opacity: 0; transform: translateY(-20px); } }
+@keyframes a-march { to { background-position: 24px 0; } }
+@keyframes a-blink { 60% { opacity: 0.3; } }
+@keyframes a-hop { 25% { transform: translateY(-10px); } 50% { transform: translateY(0); } 70% { transform: translateY(-4px); } }
+@keyframes a-flash { 0%, 50% { opacity: 0.9; } 25%, 75% { opacity: 0; } }
+@keyframes a-bit {
+  from { opacity: 1; transform: translate(-50%, -50%); }
+  to { opacity: 1; transform: translate(var(--x), var(--y)); }
+}
+@keyframes a-coin {
+  0% { opacity: 1; transform: translateY(0); }
+  50% { opacity: 1; transform: translateY(-48px); }
+  90% { opacity: 1; transform: translateY(-30px); }
+  100% { opacity: 0; transform: translateY(-30px); }
+}
+@keyframes a-spin { 50% { transform: scaleX(0.15); } }
+@keyframes a-points {
+  0% { opacity: 1; transform: translateY(-50%); }
+  75% { opacity: 1; transform: translateY(-190%); }
+  100% { opacity: 0; transform: translateY(-220%); }
+}
+@keyframes a-scroll { to { transform: translateY(240px); } }
+@keyframes a-ground { to { transform: translateX(-32px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-theme='arcade'] *,
+  [data-theme='arcade'] *::before,
+  [data-theme='arcade'] *::after { animation: none !important; transition: none !important; }
+  [data-theme='arcade'] .bonus { display: none; }
+}

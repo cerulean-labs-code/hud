@@ -17,7 +17,7 @@
 [data-theme='cyberpunk'] body { font-size: 1.15rem; font-weight: 500; letter-spacing: 0.03em; }
 
 /* Chiseled corners: --shape fills a block, --ring outlines it. */
-[data-theme='cyberpunk'] :is(.row, .chip, .hold, .add, .tile, .burst) {
+[data-theme='cyberpunk'] :is(.row, .chip, .hold, .add, .tile, .burst, .panel, .option, .swatch) {
   --cut: 14px;
   --line: 1.5px;
   --shape: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)),
@@ -156,6 +156,54 @@
   -webkit-text-stroke: 1px var(--accent);
 }
 
+/* Guide and style pages: outlined panels like the task rows. */
+[data-theme='cyberpunk'] .panel {
+  position: relative;
+  border: 0;
+  background: rgb(0 0 0 / 0.6);
+  clip-path: var(--shape);
+}
+[data-theme='cyberpunk'] .panel::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  clip-path: var(--ring);
+  pointer-events: none;
+}
+[data-theme='cyberpunk'] :is(.panel h2, .heading) {
+  color: var(--accent);
+  font-family: 'Orbitron', var(--font);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Theme options */
+[data-theme='cyberpunk'] .panel .option {
+  --cut: 10px;
+  position: relative;
+  z-index: 1;
+  border: 0;
+  border-radius: 0;
+  clip-path: var(--shape);
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+[data-theme='cyberpunk'] .option[aria-checked='true'] { background: var(--accent); }
+/* A shaped outline, since clipping would cut an ordinary border at the corners. */
+[data-theme='cyberpunk'] .option::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  clip-path: var(--ring);
+  pointer-events: none;
+}
+[data-theme='cyberpunk'] .option:focus-visible { outline-offset: -5px; }
+[data-theme='cyberpunk'] .swatch { --cut: 8px; border-radius: 0; clip-path: var(--shape); }
+
 /* Controls */
 [data-theme='cyberpunk'] .header,
 [data-theme='cyberpunk'] .add { filter: drop-shadow(0 0 5px var(--glow)); }
@@ -211,7 +259,7 @@
 /* Clipping hides the usual outline, so focus is shown inside the shape. */
 [data-theme='cyberpunk'] :is(.chip, .hold):focus-visible { outline-color: var(--on-accent); outline-offset: -6px; }
 
-[data-theme='cyberpunk'] .list { overflow-x: hidden; padding-top: 6px; }
+[data-theme='cyberpunk'] .list { padding-top: 6px; }
 
 [data-theme='cyberpunk'] .divider {
   position: relative;

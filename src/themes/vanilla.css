@@ -1,0 +1,85 @@
+/*
+ * "vanilla" and "dark" are one greyscale design with two palettes: the variables
+ * below differ per theme, and every rule after them is shared.
+ */
+:root[data-theme='vanilla'] {
+  color-scheme: light;
+  --bg: #e8e8e8;
+  --surface: #ffffff;
+  --library: #f4f4f4;
+  --panel: #d6d6d6;
+  --text: #161616;
+  --muted: #6b6b6b;
+  --accent: #505050;
+  --on-accent: #ffffff;
+  --secondary: #e0e0e0;
+  --stripe: #8f8f8f;
+  --border: #c6c6c6;
+  --done-bg: #bcbcbc;
+  --done-text: #404040;
+  --shadow: rgb(0 0 0 / 0.14);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #000000;
+  --surface: #202020;
+  --library: #151515;
+  --panel: #2e2e2e;
+  --text: #f2f2f2;
+  --muted: #9a9a9a;
+  --accent: #b4b4b4;
+  --on-accent: #101010;
+  --secondary: #3a3a3a;
+  --stripe: #6e6e6e;
+  --border: #3d3d3d;
+  --done-bg: #484848;
+  --done-text: #c4c4c4;
+  --shadow: rgb(0 0 0 / 0.6);
+}
+
+:root:is([data-theme='vanilla'], [data-theme='dark']) {
+  --danger: var(--text);
+  --radius: 12px;
+  --font: system-ui, sans-serif;
+  --speed: 160ms;
+
+  .brand, .heading { font-weight: 800; letter-spacing: -0.02em; }
+
+  .chip { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .hold { border: 2px solid var(--accent); background: var(--surface); font-weight: 600; }
+
+  /* Every button is the height of the item buttons (.tile). */
+  .chip, .chip-space { width: 38px; }
+  .chip, .hold, .option { height: 38px; min-height: 38px; }
+  .chip svg { width: 20px; height: 20px; }
+  .swatch { width: 24px; height: 24px; border-width: 2px; }
+
+  /* One-off tasks have a dark stripe; library tasks are tinted, with a grey one. */
+  .row {
+    border: 0;
+    box-shadow: inset 6px 0 var(--accent), 0 2px 5px var(--shadow);
+  }
+  .row[data-saved='true'] { background: var(--library); box-shadow: inset 6px 0 var(--stripe), 0 2px 5px var(--shadow); }
+  .row[data-done='true'] { background: var(--done-bg); box-shadow: inset 6px 0 var(--stripe); }
+  .row-main { padding-left: 20px; font-weight: 500; }
+
+  /* The move buttons are quieter than delete. */
+  .row .tile:not(:last-of-type) { background: var(--secondary); color: var(--text); }
+
+  .add { background: var(--panel); border-color: var(--panel); }
+  .add input { border-color: transparent; }
+
+  .divider { height: 4px; margin: 18px 40px; border-radius: 2px; background: var(--stripe); }
+
+  .panel { background: var(--surface); box-shadow: 0 2px 5px var(--shadow); }
+  .panel h2 { padding-bottom: 6px; border-bottom: 2px solid var(--panel); }
+
+  .row[data-just-completed='true'] { animation: vanilla-pop 300ms ease-out; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .row[data-just-completed='true'] { animation: none; }
+  }
+}
+
+@keyframes vanilla-pop { 50% { transform: scale(1.03); } }
