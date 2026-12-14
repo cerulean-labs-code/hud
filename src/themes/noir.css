@@ -35,6 +35,7 @@
   color: var(--ink);
   box-shadow: 0 6px 10px rgb(0 0 0 / 0.65);
   rotate: -0.5deg;
+  transition: background var(--speed), rotate 450ms;
   animation: n-deal 380ms ease-out backwards;
 }
 [data-theme='noir'] .row:nth-child(even) { rotate: 0.45deg; }
@@ -53,6 +54,9 @@
   clip-path: polygon(0 0, 85% 0, 100% 100%, 0 100%);
 }
 [data-theme='noir'] .row-main { padding-left: 16px; }
+
+/* Routines are tallied in ink. */
+[data-theme='noir'] .routine-mark { --mark: var(--ink); }
 
 /* Closed cases fade to old paper and keep their stamp. */
 [data-theme='noir'] .row[data-done='true'] { background: var(--grain), #91897a; color: #3b362c; box-shadow: 0 2px 4px rgb(0 0 0 / 0.6); }
@@ -76,9 +80,10 @@
   opacity: 0.9;
   transform: translateY(-50%) rotate(-9deg);
 }
-/* In the edit screen the stamp sits clear of the row's buttons. */
-[data-theme='noir'] .row:has(.tile)::after,
-[data-theme='noir'] .row:has(.tile) .stamp { right: 100px; }
+/* In the edit screen the stamp sits beside the row's buttons. */
+[data-theme='noir'] .row:has(.tile)::after { top: 14px; right: auto; left: 16px; transform: rotate(-6deg); }
+[data-theme='noir'] .row[data-saved='true']:not(:has(.tile))::after,
+[data-theme='noir'] .row[data-saved='true']:not(:has(.tile)) .stamp { right: 40px; }
 
 /* Closing a case: the stamp slams down, the file jolts and ink flies. */
 [data-theme='noir'] .row[data-just-completed='true']::after { display: none; }
@@ -96,17 +101,17 @@
 }
 
 /* Buttons: black with cream lettering. */
-[data-theme='noir'] :is(.chip, .hold, .tile, .option) {
+[data-theme='noir'] :is(.chip, .reset, .tile, .option) {
   border: 1px solid var(--border);
   border-radius: 2px;
   background: #1a1713;
   color: var(--text);
   box-shadow: 0 3px 6px rgb(0 0 0 / 0.55);
 }
-[data-theme='noir'] :is(.chip, .hold, .tile, .option):active { transform: translateY(2px); box-shadow: none; }
+[data-theme='noir'] :is(.chip, .reset, .tile, .option):active { transform: translateY(2px); box-shadow: none; }
 [data-theme='noir'] .chip svg { width: 22px; height: 22px; }
-[data-theme='noir'] .hold { min-height: 40px; background: #7c1a17; border-color: #c4524a; }
-[data-theme='noir'] .hold::before { background: #f3e7cb; opacity: 0.35; }
+[data-theme='noir'] .reset { min-height: 40px; background: #7c1a17; border-color: #c4524a; }
+[data-theme='noir'] .reset::before { background: #f3e7cb; opacity: 0.35; }
 [data-theme='noir'] .tile { width: 36px; height: 36px; }
 [data-theme='noir'] .row .tile:last-of-type { background: #7c1a17; border-color: #7c1a17; }
 
@@ -160,6 +165,11 @@
 }
 [data-theme='noir'] .lightning { inset: 0; background: #dfe6f5; opacity: 0; animation: n-lightning 13s linear infinite; }
 [data-theme='noir'] .vignette { inset: 0; background: radial-gradient(120% 90% at 50% 40%, transparent 45%, rgb(0 0 0 / 0.75)); }
+
+/* Edit screen: tasks on today's list are highlighted. */
+[data-theme='noir'] .row[data-on-list='true']:has(.row-tools),
+[data-theme='noir'] .row[data-on-list='true']:has(.row-tools)::before { background: var(--grain), #ffd43b; }
+[data-theme='noir'] .row[data-on-list='true']:has(.row-tools) { color: var(--ink); }
 
 @keyframes n-deal { from { opacity: 0; transform: translateX(40px) rotate(4deg); } }
 @keyframes n-slam {

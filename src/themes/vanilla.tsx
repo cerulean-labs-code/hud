@@ -13,9 +13,11 @@ export const vanilla: Theme = {
   name: 'vanilla',
   swatch: ['#ffffff', '#8f8f8f'],
   themeColor: '#e8e8e8',
+  completeMs: 300,
   icons: {
-    toLibrary: icon('M12 5v14M6 13l6 6 6-6', 3.5),
-    fromLibrary: icon('M12 19V5M6 11l6-6 6 6', 3.5),
+    moveDown: icon('M12 5v14M6 13l6 6 6-6', 3.5),
+    bookmark: icon('M6 4h12v17l-6-5-6 5z', 2.5),
+    bookmarked: icon('M6 4h12v17l-6-5-6 5z', 2.5),
     remove: icon('M6 6l12 12M18 6L6 18', 3.5),
     add: icon('M12 5v14M5 12h14', 3.5),
     edit: icon('M4 20v-4L16 4l4 4L8 20zM14 6l4 4'),

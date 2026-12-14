@@ -47,11 +47,11 @@
   .brand, .heading { font-weight: 800; letter-spacing: -0.02em; }
 
   .chip { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-  .hold { border: 2px solid var(--accent); background: var(--surface); font-weight: 600; }
+  .reset { border: 2px solid var(--accent); background: var(--surface); font-weight: 600; }
 
   /* Every button is the height of the item buttons (.tile). */
   .chip, .chip-space { width: 38px; }
-  .chip, .hold, .option { height: 38px; min-height: 38px; }
+  .chip, .reset, .option { height: 38px; min-height: 38px; }
   .chip svg { width: 20px; height: 20px; }
   .swatch { width: 24px; height: 24px; border-width: 2px; }
 
@@ -64,7 +64,9 @@
   .row[data-done='true'] { background: var(--done-bg); box-shadow: inset 6px 0 var(--stripe); }
   .row-main { padding-left: 20px; font-weight: 500; }
 
-  /* The move buttons are quieter than delete. */
+  .routine-mark { --mark: var(--stripe); }
+
+  /* The bookmark button is quieter than delete. */
   .row .tile:not(:last-of-type) { background: var(--secondary); color: var(--text); }
 
   .add { background: var(--panel); border-color: var(--panel); }
@@ -81,5 +83,13 @@
     .row[data-just-completed='true'] { animation: none; }
   }
 }
+
+/* Edit screen: tasks on today's list are highlighted. */
+:root[data-theme='vanilla'] .row[data-on-list='true']:has(.row-tools) { background: #ffe58a; color: #161616; }
+:root[data-theme='vanilla'] .row[data-on-list='true']:has(.row-tools) .tile:not(:last-of-type) { background: #ffffff; color: #161616; }
+
+/* Edit screen: tasks on today's list are highlighted. */
+:root[data-theme='dark'] .row[data-on-list='true']:has(.row-tools) { background: #22508a; color: #ffffff; }
+:root[data-theme='dark'] .row[data-on-list='true']:has(.row-tools) .tile:not(:last-of-type) { background: #dce9ff; color: #0d1f38; }
 
 @keyframes vanilla-pop { 50% { transform: scale(1.03); } }

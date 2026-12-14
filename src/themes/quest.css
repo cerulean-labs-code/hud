@@ -71,6 +71,11 @@
 [data-theme='quest'] .title { display: flex; align-items: center; }
 [data-theme='quest'] .title::before { flex: none; }
 
+[data-theme='quest'] .routine-mark {
+  background: repeating-linear-gradient(90deg, #f3d88c 0 1px, #8a6a2f 1px 3px, transparent 3px 6px);
+  filter: drop-shadow(0 1px 1px #000);
+}
+
 /* Finished: the plaque dims and its gem goes dark. */
 [data-theme='quest'] .row[data-done='true'] {
   background:
@@ -131,7 +136,7 @@
 
 /* Buttons: gold-rimmed, with a dark face in the header and a bright one in entries. */
 [data-theme='quest'] .chip, [data-theme='quest'] .chip-space { width: 40px; }
-[data-theme='quest'] :is(.chip, .hold, .tile, .option) {
+[data-theme='quest'] :is(.chip, .reset, .tile, .option) {
   border: 2px solid transparent;
   border-radius: 6px;
 }
@@ -151,7 +156,7 @@
 [data-theme='quest'] .row[data-done='true'] .tile { filter: saturate(0.4) brightness(0.65); }
 [data-theme='quest'] :is(.chip, .tile):active { transform: translateY(1px); filter: brightness(1.2); }
 
-[data-theme='quest'] .hold {
+[data-theme='quest'] .reset {
   min-height: 40px;
   background: linear-gradient(#8e2124, #4a0b10) padding-box, var(--gold-edge) border-box;
   font-family: 'Cinzel', Georgia, serif;
@@ -160,7 +165,7 @@
   text-shadow: 0 1px 2px #000;
   box-shadow: 0 3px 8px rgb(0 0 0 / 0.7);
 }
-[data-theme='quest'] .hold::before { background: #ffcf5c; opacity: 0.55; }
+[data-theme='quest'] .reset::before { background: #ffcf5c; opacity: 0.55; }
 
 /* Parchment: the add bar and the guide and style pages. */
 [data-theme='quest'] :is(.add, .panel) {
@@ -266,6 +271,16 @@
   opacity: 0;
   animation: q-rise linear infinite;
 }
+
+/* Edit screen: tasks on today's list are highlighted. */
+[data-theme='quest'] .row[data-on-list='true']:has(.row-tools) {
+  background:
+    var(--grain),
+    linear-gradient(#8a5f17, #6b470f) padding-box,
+    var(--gold-edge) border-box;
+  color: #fff6dc;
+}
+[data-theme='quest'] .row[data-on-list='true']:has(.row-tools) .tile { filter: none; }
 
 @keyframes q-unfurl { from { opacity: 0; transform: translateY(14px) scale(0.96); } }
 @keyframes q-glint { 50% { filter: brightness(1.6); } }

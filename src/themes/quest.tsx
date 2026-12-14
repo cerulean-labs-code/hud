@@ -68,9 +68,11 @@ export const quest: Theme = {
   name: 'quest',
   swatch: ['#2a1c12', '#d9ae52'],
   themeColor: '#0e0c14',
+  completeMs: 2000,
   icons: {
-    toLibrary: icon('M6 6l6 6 6-6M6 13l6 6 6-6', 3),
-    fromLibrary: icon('M6 11l6-6 6 6M6 18l6-6 6 6', 3),
+    moveDown: icon('M6 6l6 6 6-6M6 13l6 6 6-6', 3),
+    bookmark: icon('M6 4h12v17l-6-5-6 5z', 2.5),
+    bookmarked: icon('M6 4h12v17l-6-5-6 5z', 2.5),
     add: icon('M12 4v16M4 12h16', 3.5),
     remove: icon('M6 6l12 12M18 6L6 18', 3),
     // A quill.

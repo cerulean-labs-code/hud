@@ -11,10 +11,14 @@ done, and reset when you're ready for a new day.
 
 ## Features
 
-- **Today's list**, with one-off tasks above (newest first) and routines below.
-- **Routines** you can switch on or off for the day without retyping them.
-- **Press-and-hold reset**, which removes finished one-off tasks and unchecks the
-  rest. Unfinished one-offs carry over.
+- **Today's list** of one-off tasks and routines together, with new tasks at the top.
+- **Routines** you keep from day to day without retyping them.
+- **Show or hide** any task for the day.
+- **Reorder** tasks into any order you like.
+- **Finished tasks** slide to the bottom, and back again if you uncheck them.
+- **Hide the header** for more room; a divider line then opens the edit screen.
+- **One-tap reset**, which removes finished one-off tasks and unchecks the rest.
+  Unfinished one-offs carry over. Tap again while the button fills to cancel.
 - **Copy to clipboard**, as a plain text list of all your tasks.
 - **Themes**, each with its own look, background and completion animation:
   cyber, vanilla, dark, quest, arcade, noir, dojo, bling and sunset.

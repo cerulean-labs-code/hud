@@ -10,10 +10,11 @@ export interface Theme {
   /** Color of the Android status bar. */
   themeColor: string;
   icons: {
-    /** Moves a one-off task down into the library. */
-    toLibrary: ReactNode;
-    /** Moves a library task up to the one-off tasks. */
-    fromLibrary: ReactNode;
+    /** Moves a task down the list. */
+    moveDown: ReactNode;
+    /** The routine button, off and on. CSS fills an outline icon when on. */
+    bookmark: ReactNode;
+    bookmarked: ReactNode;
     add: ReactNode;
     remove: ReactNode;
     edit: ReactNode;
@@ -24,6 +25,8 @@ export interface Theme {
     copied: ReactNode;
     style: ReactNode;
   };
+  /** How long the completion animation runs, in ms, before the finished row moves down. */
+  completeMs: number;
   /** Optional effect drawn over a row at the moment it is marked done. */
   CompleteEffect?: ComponentType;
   /** Optional decorative layer drawn behind the app (rain, embers and so on). */

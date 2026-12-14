@@ -65,9 +65,11 @@ export const dojo: Theme = {
   name: 'dojo',
   swatch: ['#f2ebda', '#b8362a'],
   themeColor: '#f2ebda',
+  completeMs: 1000,
   icons: {
-    toLibrary: icon('M6 6l6 6 6-6M6 13l6 6 6-6', 2.5),
-    fromLibrary: icon('M6 11l6-6 6 6M6 18l6-6 6 6', 2.5),
+    moveDown: icon('M6 6l6 6 6-6M6 13l6 6 6-6', 2.5),
+    bookmark: icon('M6 4h12v17l-6-5-6 5z', 2.5),
+    bookmarked: icon('M6 4h12v17l-6-5-6 5z', 2.5),
     add: icon('M12 5v14M5 12h14', 3),
     remove: icon('M6 6l12 12M18 6L6 18', 2.5),
     // A calligraphy brush.

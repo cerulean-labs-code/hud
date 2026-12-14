@@ -53,9 +53,11 @@ export const sunset: Theme = {
   name: 'sunset',
   swatch: ['#3b1260', '#ff7a45'],
   themeColor: '#160833',
+  completeMs: 1850,
   icons: {
-    toLibrary: icon('M6 6l6 6 6-6M6 13l6 6 6-6'),
-    fromLibrary: icon('M6 11l6-6 6 6M6 18l6-6 6 6'),
+    moveDown: icon('M6 6l6 6 6-6M6 13l6 6 6-6'),
+    bookmark: icon('M6 4h12v17l-6-5-6 5z'),
+    bookmarked: icon('M6 4h12v17l-6-5-6 5z'),
     add: icon('M12 5v14M5 12h14', 3.5),
     remove: icon('M6 6l12 12M18 6L6 18', 3),
     edit: icon('M4 20v-4L16 4l4 4L8 20zM14 6l4 4', 2),

@@ -5,51 +5,47 @@ interface Props {
   item: Item;
   showAll: boolean;
   justCompleted: boolean;
+  isLast: boolean;
   theme: Theme;
   onAction: (action: Action) => void;
 }
 
-export function ItemRow({ item, showAll, justCompleted, theme, onAction }: Props) {
+export function ItemRow({ item, showAll, justCompleted, isLast, theme, onAction }: Props) {
   const { id, title, inLibrary, onList, done } = item;
   const { icons, CompleteEffect } = theme;
-  // The inner span stays inline, so themes can style each line of a wrapped title.
-  const label = (
-    <span className="title">
-      <span className="label">{title}</span>
-    </span>
-  );
+  const label = <span className="title">{title}</span>;
 
   return (
-    <li className="row" data-done={done} data-on-list={onList} data-saved={inLibrary}
+    <li className="row" data-id={id} data-done={done} data-on-list={onList} data-saved={inLibrary}
       data-just-completed={justCompleted}>
-      {!showAll ? (
+      {showAll ? (
+        <>
+          <span className="row-tools">
+            <button type="button" className="tile bookmark" aria-label={`Routine: “${title}”`}
+              aria-pressed={inLibrary} onClick={() => onAction({ type: 'toggleLibrary', id })}>
+              {inLibrary ? icons.bookmarked : icons.bookmark}
+            </button>
+            <button type="button" className="tile" aria-label={`Move “${title}” down`} disabled={isLast}
+              onClick={() => onAction({ type: 'moveDown', id })}>
+              {icons.moveDown}
+            </button>
+            <button type="button" className="tile" aria-label={`Delete “${title}”`}
+              onClick={() => onAction({ type: 'remove', id })}>
+              {icons.remove}
+            </button>
+          </span>
+          {/* Stretched over the whole row by CSS, with the other buttons above it. */}
+          <button type="button" className="row-main" role="switch" aria-checked={onList}
+            onClick={() => onAction({ type: 'toggleOnList', id })}>
+            {label}
+          </button>
+        </>
+      ) : (
         <button type="button" className="row-main" role="checkbox" aria-checked={done}
           onClick={() => onAction({ type: 'toggleDone', id })}>
           {label}
-        </button>
-      ) : inLibrary ? (
-        <button type="button" className="row-main" role="switch" aria-checked={onList}
-          onClick={() => onAction({ type: 'toggleOnList', id })}>
-          {label}
-        </button>
-      ) : (
-        <div className="row-main">
-          {label}
-        </div>
-      )}
-
-      {showAll && (
-        <button type="button" className="tile"
-          aria-label={inLibrary ? `Remove “${title}” from routines` : `Save “${title}” to routines`}
-          onClick={() => onAction({ type: 'toggleLibrary', id })}>
-          {inLibrary ? icons.fromLibrary : icons.toLibrary}
-        </button>
-      )}
-
-      {showAll && (
-        <button type="button" className="tile" aria-label={`Delete “${title}”`}
-          onClick={() => onAction({ type: 'remove', id })}>
-          {icons.remove}
+          {inLibrary && <span className="visually-hidden">(routine)</span>}
+          {inLibrary && <span className="routine-mark" aria-hidden="true" />}
         </button>
       )}
 

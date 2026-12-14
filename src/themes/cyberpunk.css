@@ -17,7 +17,7 @@
 [data-theme='cyberpunk'] body { font-size: 1.15rem; font-weight: 500; letter-spacing: 0.03em; }
 
 /* Chiseled corners: --shape fills a block, --ring outlines it. */
-[data-theme='cyberpunk'] :is(.row, .chip, .hold, .add, .tile, .burst, .panel, .option, .swatch) {
+[data-theme='cyberpunk'] :is(.row, .chip, .reset, .add, .tile, .burst, .panel, .option, .swatch) {
   --cut: 14px;
   --line: 1.5px;
   --shape: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)),
@@ -80,27 +80,24 @@
 
 [data-theme='cyberpunk'] .row-main { padding-left: 20px; }
 [data-theme='cyberpunk'] .title { text-shadow: 0 0 8px var(--glow); }
-[data-theme='cyberpunk'] .row[data-done='true'] .title { text-decoration: none; text-shadow: none; }
-
-/* A strike line that can draw itself across each line of the title. */
-[data-theme='cyberpunk'] .label {
-  background: linear-gradient(var(--accent), var(--accent)) 0 55% / 0 2px no-repeat;
-  box-decoration-break: clone;
-  -webkit-box-decoration-break: clone;
-  transition: background-size 200ms;
-}
-[data-theme='cyberpunk'] .row[data-done='true'] .label { background-size: 100% 2px; }
+[data-theme='cyberpunk'] .row[data-done='true'] .title { text-shadow: none; }
 
 [data-theme='cyberpunk'] .tile { --cut: 9px; border-radius: 0; clip-path: var(--shape); }
 [data-theme='cyberpunk'] .row[data-done='true'] .tile { background: #15628f; }
 [data-theme='cyberpunk'] .tile:focus-visible { outline-color: var(--on-accent); outline-offset: -5px; }
 
+/* Near the right edge, with the bottom cut parallel to the chiseled corner. No glow of
+   their own, since the clip would cut it off. */
+[data-theme='cyberpunk'] .routine-mark {
+  width: 18px;
+  margin-right: -4px; /* About 6px inside the outline, matching the gaps. */
+  background: repeating-linear-gradient(90deg, var(--accent) 0 2px, transparent 2px 8px);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%);
+}
+
 /* Marking done: jolt, glitch, beam, shockwave, sparks and a stamp. */
 [data-theme='cyberpunk'] .row[data-just-completed='true'] .row-main { animation: cp-jolt 360ms steps(2, end); }
 [data-theme='cyberpunk'] .row[data-just-completed='true'] .title { animation: cp-glitch 480ms steps(2, end); }
-[data-theme='cyberpunk'] .row[data-just-completed='true'] .label {
-  animation: cp-strike 320ms 260ms cubic-bezier(0.6, 0, 0.2, 1) backwards;
-}
 
 [data-theme='cyberpunk'] .burst { position: absolute; inset: 0; pointer-events: none; }
 [data-theme='cyberpunk'] .beam { position: absolute; inset: 0; overflow: hidden; clip-path: var(--shape); }
@@ -207,7 +204,7 @@
 /* Controls */
 [data-theme='cyberpunk'] .header,
 [data-theme='cyberpunk'] .add { filter: drop-shadow(0 0 5px var(--glow)); }
-[data-theme='cyberpunk'] :is(.chip, .hold) {
+[data-theme='cyberpunk'] :is(.chip, .reset) {
   position: relative;
   border: 0;
   clip-path: var(--shape);
@@ -215,16 +212,15 @@
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
-[data-theme='cyberpunk'] :is(.chip, .hold) { background: var(--accent); color: var(--on-accent); }
+[data-theme='cyberpunk'] :is(.chip, .reset) { background: var(--accent); color: var(--on-accent); }
 [data-theme='cyberpunk'] .chip svg { stroke-width: 3.5; }
-/* Holding reset charges a white bar with a hot leading edge, and the label jitters. */
-[data-theme='cyberpunk'] .hold::before {
+/* Resetting charges a white bar with a hot leading edge, and the label jitters. */
+[data-theme='cyberpunk'] .reset::before {
   background: linear-gradient(90deg, #9ce9ff calc(100% - 10px), #fff 0);
   opacity: 0.85;
 }
-[data-theme='cyberpunk'] .hold > span { position: relative; }
-[data-theme='cyberpunk'] .hold[data-holding='true'] > span {
-  display: inline-block;
+[data-theme='cyberpunk'] .reset > span { position: relative; }
+[data-theme='cyberpunk'] .reset[data-resetting='true'] > span {
   animation: cp-charge 120ms steps(2, end) infinite;
 }
 [data-theme='cyberpunk'] .add::after {
@@ -257,7 +253,7 @@
 /* The field's underline brightens in place of an outline. */
 [data-theme='cyberpunk'] .add input:focus { outline: none; border-color: #bff1ff; box-shadow: 0 1px 0 #bff1ff; }
 /* Clipping hides the usual outline, so focus is shown inside the shape. */
-[data-theme='cyberpunk'] :is(.chip, .hold):focus-visible { outline-color: var(--on-accent); outline-offset: -6px; }
+[data-theme='cyberpunk'] :is(.chip, .reset):focus-visible { outline-color: var(--on-accent); outline-offset: -6px; }
 
 [data-theme='cyberpunk'] .list { padding-top: 6px; }
 
@@ -342,6 +338,12 @@
   background: repeating-linear-gradient(transparent 0 3px, rgb(0 0 0 / 0.35) 3px 4px);
 }
 
+/* Edit screen: tasks on today's list are highlighted. */
+[data-theme='cyberpunk'] .row[data-on-list='true']:has(.row-tools) { color: #fff; }
+[data-theme='cyberpunk'] .row[data-on-list='true']:has(.row-tools)::before { background: #0b628f; }
+[data-theme='cyberpunk'] .row[data-on-list='true']:has(.row-tools)::after { background: var(--accent); box-shadow: inset 5px 0 var(--accent); }
+[data-theme='cyberpunk'] .row[data-on-list='true']:has(.row-tools) .tile { background: #8fe3ff; }
+
 @keyframes cp-boot {
   from { opacity: 0; transform: translateX(-24px); clip-path: inset(-12px 100% -12px -12px); }
   to { clip-path: inset(-12px -12px -12px -12px); }
@@ -361,7 +363,6 @@
   0% { transform: translateX(-1px); text-shadow: -2px 0 #ff2bd6; }
   100% { transform: translateX(1px); text-shadow: 2px 0 #fff; }
 }
-@keyframes cp-strike { from { background-size: 0 2px; } }
 @keyframes cp-sweep { to { transform: translateX(100%); } }
 @keyframes cp-shockwave {
   from { opacity: 1; transform: scale(1); }

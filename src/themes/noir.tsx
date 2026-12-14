@@ -45,9 +45,11 @@ export const noir: Theme = {
   name: 'noir',
   swatch: ['#e6dabd', '#a32420'],
   themeColor: '#11100f',
+  completeMs: 1000,
   icons: {
-    toLibrary: icon('M6 6l6 6 6-6M6 13l6 6 6-6', 2.5),
-    fromLibrary: icon('M6 11l6-6 6 6M6 18l6-6 6 6', 2.5),
+    moveDown: icon('M6 6l6 6 6-6M6 13l6 6 6-6', 2.5),
+    bookmark: icon('M6 4h12v17l-6-5-6 5z'),
+    bookmarked: icon('M6 4h12v17l-6-5-6 5z'),
     add: icon('M12 5v14M5 12h14', 3),
     remove: icon('M6 6l12 12M18 6L6 18', 2.5),
     edit: icon('M4 20v-4L16 4l4 4L8 20zM14 6l4 4'),

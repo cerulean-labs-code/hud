@@ -52,6 +52,15 @@
 [data-theme='sunset'] .row-main { padding-left: 22px; text-shadow: 0 0 8px rgb(255 140 220 / 0.6); }
 [data-theme='sunset'] .row .tile { margin-right: 8px; }
 
+/* Three little neon tubes. */
+[data-theme='sunset'] .routine-mark {
+  width: 15px;
+  margin-right: 8px;
+  background: repeating-linear-gradient(90deg, #ffa046 0 3px, transparent 3px 6px);
+  filter: drop-shadow(0 0 4px #ffa046);
+}
+[data-theme='sunset'] .row[data-done='true'] .routine-mark { filter: none; }
+
 /* Finished: the tube is switched off. */
 [data-theme='sunset'] .row[data-done='true'] {
   border-color: #6b4a8c;
@@ -60,7 +69,6 @@
   color: var(--muted);
 }
 [data-theme='sunset'] .row[data-done='true'] .row-main { text-shadow: none; }
-[data-theme='sunset'] .row[data-done='true'] .title { text-decoration-color: var(--accent); text-decoration-thickness: 2px; }
 
 /* Done: a wash of sunset light, a ring of neon and a sign that flickers on. */
 [data-theme='sunset'] .rad { position: absolute; inset: -2px; pointer-events: none; }
@@ -97,19 +105,19 @@
 }
 
 /* Buttons are round, in sunset colors. */
-[data-theme='sunset'] :is(.chip, .hold, .tile, .option) {
+[data-theme='sunset'] :is(.chip, .reset, .tile, .option) {
   border: 0;
   border-radius: 999px;
   background: var(--dusk);
   color: #fff;
   box-shadow: 0 0 10px rgb(255 79 163 / 0.6), inset 0 1px 0 rgb(255 255 255 / 0.5);
 }
-[data-theme='sunset'] :is(.chip, .hold, .tile, .option):active { transform: scale(0.92); filter: brightness(1.2); }
-[data-theme='sunset'] :is(.chip, .hold, .tile, .option):focus-visible { outline: 2px solid #ffd36b; outline-offset: 3px; }
+[data-theme='sunset'] :is(.chip, .reset, .tile, .option):active { transform: scale(0.92); filter: brightness(1.2); }
+[data-theme='sunset'] :is(.chip, .reset, .tile, .option):focus-visible { outline: 2px solid #ffd36b; outline-offset: 3px; }
 [data-theme='sunset'] .chip svg { width: 22px; height: 22px; }
-[data-theme='sunset'] .hold { min-height: 40px; border: 2px solid #ff4fa3; background: rgb(30 10 62 / 0.85); }
-[data-theme='sunset'] .hold::before { background: var(--dusk); opacity: 1; }
-[data-theme='sunset'] .hold > span { text-shadow: 0 0 6px rgb(0 0 0 / 0.6); }
+[data-theme='sunset'] .reset { min-height: 40px; border: 2px solid #ff4fa3; background: rgb(30 10 62 / 0.85); }
+[data-theme='sunset'] .reset::before { background: var(--dusk); opacity: 1; }
+[data-theme='sunset'] .reset > span { text-shadow: 0 0 6px rgb(0 0 0 / 0.6); }
 [data-theme='sunset'] .tile { width: 36px; height: 36px; }
 [data-theme='sunset'] .row .tile:not(:last-of-type) { background: transparent; border: 2px solid var(--tube); box-shadow: none; }
 [data-theme='sunset'] .row[data-done='true'] .tile { filter: saturate(0.35) brightness(0.7); }
@@ -200,6 +208,11 @@
 [data-theme='sunset'] .palm.east { right: -56px; scale: -1 1; }
 [data-theme='sunset'] .crown { transform-origin: 60px 64px; animation: s-sway 5s ease-in-out infinite alternate; }
 [data-theme='sunset'] .east .crown { animation-delay: -2.4s; }
+
+/* Edit screen: tasks on today's list are highlighted. */
+[data-theme='sunset'] .row[data-on-list='true']:has(.row-tools) { border-color: var(--tube); background: #6a2cb8; color: #fff; }
+[data-theme='sunset'] .row[data-on-list='true']:has(.row-tools) .tile { filter: none; }
+[data-theme='sunset'] .row[data-on-list='true']:has(.row-tools) .tile:not(:last-of-type) { border-color: #fff; }
 
 @keyframes s-glide { from { opacity: 0; transform: translateX(-40px); } }
 @keyframes s-wave { to { transform: translateX(100%); } }

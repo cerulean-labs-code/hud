@@ -21,7 +21,7 @@
 [data-theme='arcade'] svg { shape-rendering: crispEdges; }
 
 /* Stepped corners, one "pixel" (--p) deep: --shape fills a block, --ring frames it. */
-[data-theme='arcade'] :is(.row, .chip, .hold, .tile, .add, .panel, .option, .swatch) {
+[data-theme='arcade'] :is(.row, .chip, .reset, .tile, .add, .panel, .option, .swatch) {
   --p: 4px;
   --shape: polygon(var(--p) 0, calc(100% - var(--p)) 0, calc(100% - var(--p)) var(--p), 100% var(--p),
     100% calc(100% - var(--p)), calc(100% - var(--p)) calc(100% - var(--p)), calc(100% - var(--p)) 100%,
@@ -79,30 +79,35 @@
 [data-theme='arcade'] .row[data-done='true'] { --frame: #4d4984; color: var(--muted); }
 [data-theme='arcade'] .row[data-done='true']::before { background: #0f0d2c; }
 
+[data-theme='arcade'] .routine-mark {
+  width: 20px;
+  background: repeating-linear-gradient(90deg, var(--cyan) 0 4px, transparent 4px 8px);
+}
+
 /* Buttons: beveled like cabinet buttons, and pushed in when pressed. */
-[data-theme='arcade'] :is(.chip, .hold, .tile, .option) {
+[data-theme='arcade'] :is(.chip, .reset, .tile, .option) {
   border: 0;
   clip-path: var(--shape);
   box-shadow: inset 4px 4px 0 rgb(255 255 255 / 0.45), inset -4px -4px 0 rgb(0 0 0 / 0.35);
 }
-[data-theme='arcade'] :is(.chip, .hold, .tile, .option):active {
+[data-theme='arcade'] :is(.chip, .reset, .tile, .option):active {
   box-shadow: inset 4px 4px 0 rgb(0 0 0 / 0.35);
   transform: translate(2px, 2px);
 }
-[data-theme='arcade'] :is(.chip, .hold, .tile, .option):focus-visible { outline: 3px solid #fff; outline-offset: -7px; }
+[data-theme='arcade'] :is(.chip, .reset, .tile, .option):focus-visible { outline: 3px solid #fff; outline-offset: -7px; }
 [data-theme='arcade'] .chip, [data-theme='arcade'] .chip-space { width: 40px; }
 [data-theme='arcade'] .chip { height: 40px; background: var(--accent); color: var(--on-accent); }
 [data-theme='arcade'] .chip svg { width: 18px; height: 18px; }
-[data-theme='arcade'] .hold {
+[data-theme='arcade'] .reset {
   min-height: 40px;
   background: var(--red);
   color: #fff;
   font-family: var(--display);
   font-size: 0.55rem;
 }
-[data-theme='arcade'] .hold::before { background: var(--accent); opacity: 0.8; }
-[data-theme='arcade'] .hold[data-holding='true']::before { transition-timing-function: steps(10, end); }
-[data-theme='arcade'] .hold > span { text-shadow: 2px 2px 0 #000; }
+[data-theme='arcade'] .reset::before { background: var(--accent); opacity: 0.8; }
+[data-theme='arcade'] .reset[data-resetting='true']::before { transition-timing-function: steps(10, end); }
+[data-theme='arcade'] .reset > span { text-shadow: 2px 2px 0 #000; }
 
 [data-theme='arcade'] .tile { width: 36px; height: 36px; background: #44e06a; color: #06210d; }
 [data-theme='arcade'] .tile svg { width: 16px; height: 16px; }
@@ -226,6 +231,11 @@
   background-repeat: repeat-x, repeat-x, repeat, repeat;
   animation: a-ground 1.6s linear infinite;
 }
+
+/* Edit screen: tasks on today's list are highlighted. */
+[data-theme='arcade'] .row[data-on-list='true']:has(.row-tools) { color: #fff; }
+[data-theme='arcade'] .row[data-on-list='true']:has(.row-tools)::before { background: #4a3cc0; }
+[data-theme='arcade'] .row[data-on-list='true']:has(.row-tools) .tile { filter: none; }
 
 @keyframes a-drop { from { opacity: 0; transform: translateY(-20px); } }
 @keyframes a-march { to { background-position: 24px 0; } }

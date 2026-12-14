@@ -49,7 +49,8 @@ svg { width: 24px; height: 24px; flex: none; }
   border-radius: var(--radius);
 }
 
-.list { margin: 0; padding: 0 12px 12px; list-style: none; }
+/* Without anchoring, the page does not scroll after a row that moves. */
+.list { margin: 0; padding: 0 12px 12px; list-style: none; overflow-anchor: none; }
 .empty { padding: 32px 16px; text-align: center; color: var(--muted); }
 
 .row {
@@ -72,13 +73,27 @@ svg { width: 24px; height: 24px; flex: none; }
   overflow-wrap: anywhere;
 }
 
+.tile.bookmark[aria-pressed='true'] svg { fill: currentColor; }
+
+/* Three vertical lines at the right edge mark a routine; themes restyle them. */
+.routine-mark {
+  flex: none;
+  width: 14px;
+  /* The row's padding leaves a small gap above and below. */
+  align-self: stretch;
+  margin-left: auto;
+  background: repeating-linear-gradient(90deg, var(--mark, var(--accent)) 0 2px, transparent 2px 6px);
+}
+.row-main:has(.routine-mark) .title { padding-right: 12px; }
+.row[data-done='true'] .routine-mark { opacity: 0.45; }
+
 .row { transition: background var(--speed), border-color var(--speed); }
 .row[data-done='true'] { background: var(--done-bg); border-color: var(--done-bg); color: var(--done-text); }
-.row[data-done='true'] .title { text-decoration: line-through; }
+
+/* A row changing height as it moves: cut off below, with room at the top and sides for glows and tabs. */
+.row[data-sliding], .row[data-ghost] { align-items: flex-start; clip-path: inset(-12px -24px 0); }
 
 .divider { height: 2px; margin: 16px 4px; background: var(--border); }
-
-.row[data-on-list='false'] { opacity: 0.5; }
 
 .tile {
   display: grid;
@@ -92,6 +107,17 @@ svg { width: 24px; height: 24px; flex: none; }
 }
 .tile svg { width: 20px; height: 20px; }
 .row .tile { margin-right: 10px; }
+.tile:disabled { opacity: 0.4; cursor: default; }
+/* On the edit screen the buttons sit on their own line, above the title. */
+.row:has(.row-tools) { flex-direction: column; align-items: stretch; }
+.row-tools { display: flex; justify-content: flex-end; padding-top: 10px; }
+.row-tools + .row-main { min-height: 0; padding-block: 8px 12px; }
+/* Tapping anywhere on the row, other than its buttons, shows or hides the task. */
+.row:has(.row-tools) { position: relative; }
+.row-tools + .row-main::after { content: ''; position: absolute; inset: 0; }
+.row-tools .tile { position: relative; z-index: 1; }
+.row-tools + .row-main:focus-visible { outline: none; }
+.row-tools + .row-main:focus-visible::after { outline: 2px solid var(--accent); outline-offset: -4px; }
 .add {
   display: flex;
   align-items: center;
@@ -110,9 +136,12 @@ svg { width: 24px; height: 24px; flex: none; }
   border: 1px solid var(--border);
   border-radius: var(--radius);
 }
-.hold > span { position: relative; }
+.reset > span { position: relative; }
+.reset-label { display: grid; }
+.reset-label > span { grid-area: 1 / 1; }
+.reset-label > [aria-hidden='true'] { visibility: hidden; }
 
-.hold {
+.reset {
   position: relative;
   overflow: hidden;
   min-width: 0;
@@ -122,9 +151,8 @@ svg { width: 24px; height: 24px; flex: none; }
   color: var(--danger);
   border-radius: var(--radius);
   user-select: none;
-  touch-action: none;
 }
-.hold::before {
+.reset::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -133,11 +161,21 @@ svg { width: 24px; height: 24px; flex: none; }
   transform: scaleX(0);
   transform-origin: left;
 }
-.hold[data-holding='true']::before { transform: scaleX(1); transition: transform var(--hold-time) linear; }
+.reset[data-resetting='true']::before { transform: scaleX(1); transition: transform var(--reset-time) linear; }
 
 @media (prefers-reduced-motion: reduce) {
   .row { transition: none; }
 }
+
+/* Much taller than the line it holds, so it is easy to tap. */
+.divider-button { display: flex; flex-direction: column; justify-content: center; min-height: 56px; margin: 0 12px; }
+.divider-button > .divider { display: block; }
+
+/* A switch drawn in the panel's text color, so it reads on every theme. */
+.toggle { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 32px; }
+.track { display: flex; width: 46px; height: 26px; padding: 3px; border: 2px solid; border-radius: 13px; }
+.track::before { content: ''; width: 16px; height: 16px; border-radius: 50%; background: currentColor; opacity: 0.5; transition: translate 160ms; }
+.toggle[aria-checked='true'] .track::before { translate: 20px; opacity: 1; }
 
 .heading { margin: 0; font-size: 1.4rem; }
 .chip-space { width: 40px; }
