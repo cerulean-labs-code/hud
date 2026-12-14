@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { type Item, parse, reducer, serialize, sinkDone, toText } from './store';
+import { type Action, type Data, type Item, parse, reducer as dataReducer, serialize, sinkDone, toText } from './store';
 
 const item = (change: Partial<Item> = {}): Item => ({
   id: 'a',
@@ -8,6 +8,43 @@ const item = (change: Partial<Item> = {}): Item => ({
   onList: true,
   done: false,
   ...change,
+});
+
+const reducer = (items: Item[], action: Action) => dataReducer({ items, categories: [] }, action).items;
+
+describe('categories', () => {
+  const data: Data = {
+    items: [item({ categoryId: 1 }), item({ id: 'b', categoryId: 2 }), item({ id: 'c' })],
+    categories: [{ id: 1, name: 'Home' }, { id: 2, name: 'Work' }],
+  };
+
+  it('adds a category, even with a name in use, and gives it to the item', () => {
+    const next = dataReducer(data, { type: 'addCategory', id: 'c', name: ' Home ' });
+    expect(next.categories.at(-1)).toEqual({ id: 3, name: 'Home' });
+    expect(next.items[2]).toEqual(item({ id: 'c', categoryId: 3 }));
+  });
+
+  it('ignores a blank name', () => {
+    expect(dataReducer(data, { type: 'addCategory', id: 'c', name: '  ' })).toBe(data);
+  });
+
+  it('sets and clears the category of an item', () => {
+    const set = dataReducer(data, { type: 'setCategory', id: 'c', categoryId: 2 });
+    expect(set.items[2]).toEqual(item({ id: 'c', categoryId: 2 }));
+    const cleared = dataReducer(set, { type: 'setCategory', id: 'c', categoryId: undefined });
+    expect(cleared.items[2]).toStrictEqual(item({ id: 'c' }));
+  });
+
+  it('sets the items of a deleted category to none', () => {
+    const next = dataReducer(data, { type: 'deleteCategory', categoryId: 1 });
+    expect(next.categories).toEqual([{ id: 2, name: 'Work' }]);
+    expect(next.items).toStrictEqual([item(), item({ id: 'b', categoryId: 2 }), item({ id: 'c' })]);
+  });
+
+  it('are saved with the items, and unknown ids are dropped', () => {
+    expect(parse(serialize(data))).toEqual(data);
+    expect(parse(serialize({ items: data.items, categories: [] })).items[0]).toStrictEqual(item());
+  });
 });
 
 describe('reducer', () => {
@@ -32,12 +69,11 @@ describe('reducer', () => {
     ]);
   });
 
-  it('swaps an item with the one below it, except the last', () => {
+  it('swaps an item with the one shown below it, which need not be adjacent', () => {
     const items = [item(), item({ id: 'b' }), item({ id: 'c' })];
-    const ids = (id: string) => reducer(items, { type: 'moveDown', id }).map((i) => i.id);
-    expect(ids('a')).toEqual(['b', 'a', 'c']);
-    expect(ids('b')).toEqual(['a', 'c', 'b']);
-    expect(ids('c')).toEqual(['a', 'b', 'c']);
+    const ids = (belowId: string) => reducer(items, { type: 'moveDown', id: 'a', belowId }).map((i) => i.id);
+    expect(ids('b')).toEqual(['b', 'a', 'c']);
+    expect(ids('c')).toEqual(['c', 'b', 'a']);
     expect(ids('missing')).toEqual(['a', 'b', 'c']);
   });
 
@@ -96,7 +132,8 @@ describe('export', () => {
 
 describe('storage', () => {
   it('round-trips items', () => {
-    expect(parse(serialize([item()]))).toEqual([item()]);
+    const data = { items: [item()], categories: [] };
+    expect(parse(serialize(data))).toEqual(data);
   });
 
   it('puts data saved as two lists into the order it was shown', () => {
@@ -105,13 +142,13 @@ describe('storage', () => {
       item({ id: 'routine', inLibrary: true }),
       item({ id: 'new' }),
     ];
-    const ids = parse(JSON.stringify({ version: 1, items })).map((item) => item.id);
+    const ids = parse(JSON.stringify({ version: 1, items })).items.map((item) => item.id);
     expect(ids).toEqual(['new', 'old', 'routine']);
   });
 
   it('falls back to an empty list for missing or bad data', () => {
-    expect(parse(null)).toEqual([]);
-    expect(parse('not json')).toEqual([]);
-    expect(parse('{"version":99,"items":[]}')).toEqual([]);
+    expect(parse(null)).toEqual({ items: [], categories: [] });
+    expect(parse('not json')).toEqual({ items: [], categories: [] });
+    expect(parse('{"version":99,"items":[]}')).toEqual({ items: [], categories: [] });
   });
 });

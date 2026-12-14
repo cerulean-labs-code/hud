@@ -8,6 +8,18 @@ export interface Item {
   inLibrary: boolean;
   onList: boolean;
   done: boolean;
+  /** The `id` of a category; left out for "None". */
+  categoryId?: number;
+}
+
+export interface Category {
+  id: number;
+  name: string;
+}
+
+export interface Data {
+  items: Item[];
+  categories: Category[];
 }
 
 export type Action =
@@ -15,11 +27,47 @@ export type Action =
   | { type: 'toggleDone'; id: string }
   | { type: 'toggleOnList'; id: string }
   | { type: 'toggleLibrary'; id: string }
-  | { type: 'moveDown'; id: string }
+  /** Swaps with `belowId`, the next item on screen. */
+  | { type: 'moveDown'; id: string; belowId: string }
   | { type: 'remove'; id: string }
-  | { type: 'reset' };
+  | { type: 'reset' }
+  | { type: 'setCategory'; id: string; categoryId: number | undefined }
+  /** Adds a category and gives it to the item `id`. */
+  | { type: 'addCategory'; id: string; name: string }
+  | { type: 'deleteCategory'; categoryId: number };
 
-export function reducer(items: Item[], action: Action): Item[] {
+type CategoryAction = Extract<Action, { type: 'setCategory' | 'addCategory' | 'deleteCategory' }>;
+
+const withCategory = (item: Item, categoryId: number | undefined): Item => {
+  const { categoryId: _, ...rest } = item;
+  return categoryId === undefined ? rest : { ...rest, categoryId };
+};
+
+export function reducer(data: Data, action: Action): Data {
+  const { items, categories } = data;
+  const assign = (matches: (item: Item) => boolean, categoryId: number | undefined) =>
+    items.map((item) => (matches(item) ? withCategory(item, categoryId) : item));
+
+  switch (action.type) {
+    case 'setCategory':
+      return { categories, items: assign((item) => item.id === action.id, action.categoryId) };
+    case 'addCategory': {
+      const name = action.name.trim();
+      if (!name) return data;
+      const id = Math.max(0, ...categories.map((category) => category.id)) + 1;
+      return { categories: [...categories, { id, name }], items: assign((item) => item.id === action.id, id) };
+    }
+    case 'deleteCategory':
+      return {
+        categories: categories.filter((category) => category.id !== action.categoryId),
+        items: assign((item) => item.categoryId === action.categoryId, undefined),
+      };
+    default:
+      return { categories, items: itemsReducer(items, action) };
+  }
+}
+
+function itemsReducer(items: Item[], action: Exclude<Action, CategoryAction>): Item[] {
   const update = (id: string, change: (item: Item) => Item) =>
     items.map((item) => (item.id === id ? change(item) : item));
 
@@ -36,11 +84,11 @@ export function reducer(items: Item[], action: Action): Item[] {
     case 'toggleLibrary':
       return update(action.id, (item) => ({ ...item, inLibrary: !item.inLibrary }));
     case 'moveDown': {
-      // Swaps with the item below; the last item has nowhere to go.
-      const index = items.findIndex((item) => item.id === action.id);
-      if (index < 0 || index === items.length - 1) return items;
+      const from = items.findIndex((item) => item.id === action.id);
+      const to = items.findIndex((item) => item.id === action.belowId);
+      if (from < 0 || to < 0) return items;
       const moved = [...items];
-      [moved[index], moved[index + 1]] = [moved[index + 1], moved[index]];
+      [moved[from], moved[to]] = [moved[to], moved[from]];
       return moved;
     }
     case 'remove':
@@ -87,24 +135,48 @@ function combine(items: Item[]) {
   ];
 }
 
-export function parse(raw: string | null): Item[] {
+function isCategory(value: unknown): value is Category {
+  const category = value as Category;
+  return Number.isInteger(category?.id) && typeof category.name === 'string';
+}
+
+export function parse(raw: string | null): Data {
   try {
     const data = JSON.parse(raw ?? 'null');
-    if (data?.version !== VERSION || !Array.isArray(data.items)) return [];
-    const items: Item[] = data.items.filter(isItem);
-    return data.combined ? items : combine(items);
+    if (data?.version === VERSION && Array.isArray(data.items)) {
+      const categories: Category[] = Array.isArray(data.categories) ? data.categories.filter(isCategory) : [];
+      const known = new Set(categories.map((category) => category.id));
+      const items = data.items.filter(isItem).map((item: Item) =>
+        item.categoryId === undefined || known.has(item.categoryId) ? item : withCategory(item, undefined));
+      return { items: data.combined ? items : combine(items), categories };
+    }
   } catch {
-    return [];
+    // Unreadable data is treated as none.
   }
+  return { items: [], categories: [] };
 }
 
 // A flag rather than a new version number: an older build of the app can still read
 // this, where it would treat an unknown version as an empty list and save over it.
-export const serialize = (items: Item[]) => JSON.stringify({ version: VERSION, combined: true, items });
+export const serialize = ({ items, categories }: Data) =>
+  JSON.stringify({ version: VERSION, combined: true, items, categories });
 export const load = () => parse(localStorage.getItem(STORAGE_KEY));
-export const save = (items: Item[]) => localStorage.setItem(STORAGE_KEY, serialize(items));
+export const save = (data: Data) => localStorage.setItem(STORAGE_KEY, serialize(data));
 
 const HIDE_HEADER_KEY = 'hud-hide-header';
 
 export const loadHideHeader = () => localStorage.getItem(HIDE_HEADER_KEY) === 'true';
 export const saveHideHeader = (hide: boolean) => localStorage.setItem(HIDE_HEADER_KEY, String(hide));
+
+const HIDDEN_KEY = 'hud-hidden-categories';
+
+/** Ids of the categories filtered out of the edit screen, with 0 for "None". */
+export function loadHidden(): ReadonlySet<number> {
+  try {
+    const ids = JSON.parse(localStorage.getItem(HIDDEN_KEY) ?? '[]');
+    return new Set(Array.isArray(ids) ? ids.filter(Number.isInteger) : []);
+  } catch {
+    return new Set();
+  }
+}
+export const saveHidden = (ids: ReadonlySet<number>) => localStorage.setItem(HIDDEN_KEY, JSON.stringify([...ids]));

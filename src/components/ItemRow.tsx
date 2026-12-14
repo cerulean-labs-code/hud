@@ -5,13 +5,15 @@ interface Props {
   item: Item;
   showAll: boolean;
   justCompleted: boolean;
-  isLast: boolean;
+  /** The next item on screen, which "move down" swaps with. */
+  belowId: string | undefined;
   theme: Theme;
   onAction: (action: Action) => void;
+  onCategory: (id: string) => void;
 }
 
-export function ItemRow({ item, showAll, justCompleted, isLast, theme, onAction }: Props) {
-  const { id, title, inLibrary, onList, done } = item;
+export function ItemRow({ item, showAll, justCompleted, belowId, theme, onAction, onCategory }: Props) {
+  const { id, title, inLibrary, onList, done, categoryId } = item;
   const { icons, CompleteEffect } = theme;
   const label = <span className="title">{title}</span>;
 
@@ -25,8 +27,12 @@ export function ItemRow({ item, showAll, justCompleted, isLast, theme, onAction 
               aria-pressed={inLibrary} onClick={() => onAction({ type: 'toggleLibrary', id })}>
               {inLibrary ? icons.bookmarked : icons.bookmark}
             </button>
-            <button type="button" className="tile" aria-label={`Move “${title}” down`} disabled={isLast}
-              onClick={() => onAction({ type: 'moveDown', id })}>
+            <button type="button" className="tile category" aria-label={`Category for “${title}”`}
+              aria-haspopup="dialog" data-set={categoryId !== undefined} onClick={() => onCategory(id)}>
+              {categoryId === undefined ? icons.tag : icons.tagged}
+            </button>
+            <button type="button" className="tile" aria-label={`Move “${title}” down`} disabled={!belowId}
+              onClick={() => belowId && onAction({ type: 'moveDown', id, belowId })}>
               {icons.moveDown}
             </button>
             <button type="button" className="tile" aria-label={`Delete “${title}”`}

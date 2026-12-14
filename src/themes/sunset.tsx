@@ -55,6 +55,10 @@ export const sunset: Theme = {
   themeColor: '#160833',
   completeMs: 1850,
   icons: {
+    tag: icon('M3 3h8l10 10-8 8L3 11zM7.500 7v.500'),
+    tagged: icon('M3 3h8l10 10-8 8L3 11zM7.500 7v.500'),
+    filter: icon('M3 4h18l-7 8.500V19l-4 2v-8.500z', 2),
+    filtered: icon('M3 4h18l-7 8.500V19l-4 2v-8.500z', 2),
     moveDown: icon('M6 6l6 6 6-6M6 13l6 6 6-6'),
     bookmark: icon('M6 4h12v17l-6-5-6 5z'),
     bookmarked: icon('M6 4h12v17l-6-5-6 5z'),

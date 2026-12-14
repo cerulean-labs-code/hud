@@ -1,6 +1,13 @@
 import { type FormEvent, type ReactNode, useState } from 'react';
 
-export function AddForm({ icon, onAdd }: { icon: ReactNode; onAdd: (title: string) => void }) {
+interface Props {
+  label: string;
+  buttonLabel: string;
+  icon: ReactNode;
+  onAdd: (title: string) => void;
+}
+
+export function AddForm({ label, buttonLabel, icon, onAdd }: Props) {
   const [title, setTitle] = useState('');
 
   function submit(event: FormEvent) {
@@ -13,9 +20,9 @@ export function AddForm({ icon, onAdd }: { icon: ReactNode; onAdd: (title: strin
     <form className="add" onSubmit={submit}>
       <span className="field">
         <input value={title} onChange={(event) => setTitle(event.target.value)}
-          placeholder="New task" aria-label="New task" enterKeyHint="done" autoComplete="off" />
+          placeholder={label} aria-label={label} enterKeyHint="done" autoComplete="off" />
       </span>
-      <button type="submit" className="tile" aria-label="Add task">{icon}</button>
+      <button type="submit" className="tile" aria-label={buttonLabel}>{icon}</button>
     </form>
   );
 }

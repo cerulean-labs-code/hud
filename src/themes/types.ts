@@ -10,6 +10,12 @@ export interface Theme {
   /** Color of the Android status bar. */
   themeColor: string;
   icons: {
+    /** The category button, without and with a category. CSS fills an outline icon when set. */
+    tag: ReactNode;
+    tagged: ReactNode;
+    /** The filter button, showing everything and filtering some out. CSS fills an outline icon. */
+    filter: ReactNode;
+    filtered: ReactNode;
     /** Moves a task down the list. */
     moveDown: ReactNode;
     /** The routine button, off and on. CSS fills an outline icon when on. */

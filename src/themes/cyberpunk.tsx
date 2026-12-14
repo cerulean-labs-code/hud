@@ -56,6 +56,10 @@ export const cyberpunk: Theme = {
   themeColor: '#03060c',
   completeMs: 1600,
   icons: {
+    tag: icon('M3 3h8l10 10-8 8L3 11zM7.500 7v.500', 2.5),
+    tagged: icon('M3 3h8l10 10-8 8L3 11zM7.500 7v.500', 2.5),
+    filter: icon('M3 4h18l-7 8.500V19l-4 2v-8.500z'),
+    filtered: icon('M3 4h18l-7 8.500V19l-4 2v-8.500z'),
     moveDown: icon('M6 6l6 6 6-6M6 13l6 6 6-6', 3.5),
     bookmark: icon('M6 4h12v17l-6-5-6 5z', 2.5),
     bookmarked: icon('M6 4h12v17l-6-5-6 5z', 2.5),

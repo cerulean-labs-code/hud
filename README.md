@@ -14,6 +14,7 @@ done, and reset when you're ready for a new day.
 - **Today's list** of one-off tasks and routines together, with new tasks at the top.
 - **Routines** you keep from day to day without retyping them.
 - **Show or hide** any task for the day.
+- **Categories** you can set on any task, and filter by on the edit screen.
 - **Reorder** tasks into any order you like.
 - **Finished tasks** slide to the bottom, and back again if you uncheck them.
 - **Hide the header** for more room; a divider line then opens the edit screen.

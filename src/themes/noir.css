@@ -81,7 +81,7 @@
   transform: translateY(-50%) rotate(-9deg);
 }
 /* In the edit screen the stamp sits beside the row's buttons. */
-[data-theme='noir'] .row:has(.tile)::after { top: 14px; right: auto; left: 16px; transform: rotate(-6deg); }
+[data-theme='noir'] .row:has(.tile)::after { top: 16px; right: auto; left: 12px; padding: 1px 5px; font-size: 0.8rem; transform: rotate(-6deg); }
 [data-theme='noir'] .row[data-saved='true']:not(:has(.tile))::after,
 [data-theme='noir'] .row[data-saved='true']:not(:has(.tile)) .stamp { right: 40px; }
 
@@ -135,7 +135,7 @@
 [data-theme='noir'] .add input:focus { outline: none; border-bottom: 2px solid var(--blood); }
 [data-theme='noir'] .panel h2 { padding-bottom: 4px; border-bottom: 2px solid var(--blood); }
 [data-theme='noir'] .option { text-transform: uppercase; letter-spacing: 0.12em; }
-[data-theme='noir'] .option[aria-checked='true'] { background: #7c1a17; border-color: #7c1a17; }
+[data-theme='noir'] .option[aria-checked='true'] { background: #7c1a17; border-color: #7c1a17; color: var(--text); }
 
 /* Evidence string between two pins. */
 [data-theme='noir'] .divider {

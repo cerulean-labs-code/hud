@@ -1,27 +1,35 @@
 import { type ReactNode, useCallback, useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react';
 import { AddForm } from './components/AddForm';
+import { CategoryModal } from './components/CategoryModal';
+import { FilterModal } from './components/FilterModal';
 import { ExportButton } from './components/ExportButton';
 import { Guide } from './components/Guide';
 import { ItemRow } from './components/ItemRow';
 import { ResetButton } from './components/ResetButton';
 import { StylePicker } from './components/StylePicker';
 import {
-  type Action, type Item, load, loadHideHeader, reducer, save, saveHideHeader, sinkDone, toText,
+  type Action, type Item, load, loadHidden, loadHideHeader, reducer, save, saveHidden, saveHideHeader, sinkDone, toText,
 } from './store';
 import { loadTheme, saveTheme, themes } from './themes';
 import { useSinking } from './useSinking';
 
 export function App() {
-  const [items, dispatch] = useReducer(reducer, undefined, load);
+  const [data, dispatch] = useReducer(reducer, undefined, load);
+  const { items, categories } = data;
+  // The id of the item whose category is being chosen.
+  const [categorizing, setCategorizing] = useState<string | null>(null);
   const [view, setView] = useState<'today' | 'edit' | 'guide' | 'style'>('today');
   const [theme, setTheme] = useState(loadTheme);
   const [hideHeader, setHideHeader] = useState(loadHideHeader);
+  const [hidden, setHidden] = useState(loadHidden);
+  const [filtering, setFiltering] = useState(false);
   const showAll = view === 'edit';
   const [justCompleted, setJustCompleted] = useState<string | null>(null);
   const sinking = useSinking(view);
 
-  useEffect(() => save(items), [items]);
+  useEffect(() => save(data), [data]);
   useEffect(() => saveHideHeader(hideHeader), [hideHeader]);
+  useEffect(() => saveHidden(hidden), [hidden]);
 
   // Moving a row in the page restarts its theme's entrance animation, so skip to the end of it.
   const moved = useRef(false);
@@ -53,17 +61,24 @@ export function App() {
     }
   }
 
+  const toggleHidden = (id: number) =>
+    setHidden((ids) => (ids.has(id) ? new Set([...ids].filter((other) => other !== id)) : new Set(ids).add(id)));
+
   const reset = useCallback(() => {
     navigator.vibrate?.(60);
     dispatch({ type: 'reset' });
   }, []);
 
-  const visible = showAll ? items : sinkDone(items.filter((item) => item.onList), sinking.waiting);
+  const visible = showAll
+    ? items.filter((item) => !hidden.has(item.categoryId ?? 0))
+    : sinkDone(items.filter((item) => item.onList), sinking.waiting);
   const { Effects, icons } = theme;
 
   function go(target: typeof view) {
     setView(target);
     setJustCompleted(null);
+    setCategorizing(null);
+    setFiltering(false);
     window.scrollTo(0, 0);
   }
 
@@ -73,11 +88,13 @@ export function App() {
     </button>
   );
 
-  const row = (item: Item) => (
+  const row = (item: Item, index: number) => (
     <ItemRow key={item.id} item={item} showAll={showAll} theme={theme}
-      justCompleted={justCompleted === item.id} isLast={item.id === items.at(-1)?.id}
-      onAction={handle} />
+      justCompleted={justCompleted === item.id} belowId={visible[index + 1]?.id}
+      onAction={handle} onCategory={setCategorizing} />
   );
+
+  const categorized = items.find((item) => item.id === categorizing);
 
   return (
     <>
@@ -101,6 +118,10 @@ export function App() {
                 {navButton('Back', icons.back, 'today')}
                 <ResetButton onReset={reset} />
                 <div className="group">
+                <button type="button" className="chip filter" aria-label="Filter by category"
+                  aria-haspopup="dialog" data-set={hidden.size > 0} onClick={() => setFiltering(true)}>
+                  {hidden.size > 0 ? icons.filtered : icons.filter}
+                </button>
                   <ExportButton text={toText(items)} icons={icons} />
                   {navButton('Style', icons.style, 'style')}
                   {navButton('How to use', icons.help, 'guide')}
@@ -125,18 +146,38 @@ export function App() {
         ) : (
           <>
           {showAll && (
-            <AddForm icon={theme.icons.add} onAdd={(title) => handle({ type: 'add', id: crypto.randomUUID(), title })} />
+            <AddForm label="New task" buttonLabel="Add task" icon={icons.add} onAdd={(title) => {
+              handle({ type: 'add', id: crypto.randomUUID(), title });
+              // A new task has no category, so show those or it would not appear.
+              if (title.trim() && hidden.has(0)) toggleHidden(0);
+            }} />
           )}
 
           <ul className="list">
             {visible.map(row)}
             {visible.length === 0 && (
               <li className="empty">
-                {items.length === 0 ? showAll ? 'No tasks yet. Add one above.' : `No tasks yet. Tap the ${hideHeader ? 'line above' : 'edit button'} to add one.` : 'Nothing on today’s list.'}
+                {showAll && items.length > 0 ? 'The filter is hiding every task.' : items.length === 0 ? showAll ? 'No tasks yet. Add one above.' : `No tasks yet. Tap the ${hideHeader ? 'line above' : 'edit button'} to add one.` : 'Nothing on today’s list.'}
               </li>
             )}
           </ul>
           </>
+        )}
+
+        {categorized && (
+          <CategoryModal item={categorized} categories={categories} icons={icons}
+            onSelect={(categoryId) => handle({ type: 'setCategory', id: categorized.id, categoryId })}
+            onAdd={(name) => handle({ type: 'addCategory', id: categorized.id, name })}
+            onDelete={(categoryId) => {
+              handle({ type: 'deleteCategory', categoryId });
+              // Ids can be used again, and a new category should start out shown.
+              if (hidden.has(categoryId)) toggleHidden(categoryId);
+            }}
+            onClose={() => setCategorizing(null)} />
+        )}
+        {filtering && (
+          <FilterModal categories={categories} hidden={hidden} icons={icons} onToggle={toggleHidden}
+            onClose={() => setFiltering(false)} />
         )}
       </main>
     </>
