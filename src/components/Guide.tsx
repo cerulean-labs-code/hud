@@ -16,12 +16,18 @@ export function Guide({ icons }: { icons: Theme['icons'] }) {
         <p>{tile(icons.edit)} opens the edit screen, which shows every task.</p>
         <p>{tile(icons.add)} adds what you typed to the top of the list, as a one-off task for today.</p>
         <p>Tap a task to hide it from today’s list, and tap it again to bring it back. Highlighted tasks are on today’s list.</p>
-        <p>{tile(icons.tag)} sets a task’s category. You can add new ones there, or delete old ones.</p>
-        <p>{tile(icons.moveDown)} moves a task down one place.</p>
-        <p>{tile(icons.filter)} chooses which categories the edit screen shows.</p>
+        <p>{tile(icons.moveUp)} and {tile(icons.moveDown)} move a task up or down.</p>
         <p>{tile(icons.remove)} deletes a task for good. There is no undo.</p>
         <p>{tile(icons.copy)} copies all your tasks as plain text.</p>
         <p>{tile(icons.style)} changes the look of the app. You can also hide the header on the main screen there; then tap the divider line to edit.</p>
+      </section>
+
+      <section className="panel">
+        <h2>Categories</h2>
+        <p>After adding a task you can put it in a category, or make a new one.</p>
+        <p>On the edit screen, tap a category’s name to open or close it. Moving a task past the end of a category takes it into the next one.</p>
+        <p>Categories can be moved up and down too. The bottom one has a delete button instead, and its tasks go to “None”.</p>
+        <p>The main screen lists tasks in the same order, without the names.</p>
       </section>
 
       <section className="panel">

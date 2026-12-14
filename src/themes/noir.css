@@ -171,6 +171,10 @@
 [data-theme='noir'] .row[data-on-list='true']:has(.row-tools)::before { background: var(--grain), #ffd43b; }
 [data-theme='noir'] .row[data-on-list='true']:has(.row-tools) { color: var(--ink); }
 
+/* Category headings */
+[data-theme='noir'] .category-name { color: var(--text); font-family: 'Limelight', Georgia, serif; font-weight: 400; text-shadow: 2px 2px 0 #000; }
+[data-theme='noir'] .category-head .tile.delete { background: #7c1a17; border-color: #7c1a17; }
+
 @keyframes n-deal { from { opacity: 0; transform: translateX(40px) rotate(4deg); } }
 @keyframes n-slam {
   from { opacity: 0; transform: translateY(-50%) rotate(-24deg) scale(3.2); }

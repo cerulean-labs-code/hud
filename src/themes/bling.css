@@ -215,6 +215,10 @@
 }
 [data-theme='bling'] .row[data-on-list='true']:has(.row-tools) .tile { filter: none; }
 
+/* Category headings */
+[data-theme='bling'] .category-name { color: #ffe38a; font-family: 'Playfair Display', Georgia, serif; font-weight: 900; text-shadow: 2px 2px 0 #5b2a86; }
+[data-theme='bling'] .category-head .tile.delete { background: var(--ruby); color: #fff; }
+
 @keyframes b-shimmer { from { background-position: 100% 0; } to { background-position: -66% 0; } }
 @keyframes b-pop { from { opacity: 0; transform: scale(0.85); } }
 @keyframes b-bounce { 25% { transform: scale(0.94); } 55% { transform: scale(1.05); } }

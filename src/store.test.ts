@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { type Action, type Data, type Item, parse, reducer as dataReducer, serialize, sinkDone, toText } from './store';
+import { type Action, type Data, type Item, parse, inOrder, reducer as dataReducer, serialize, sinkDone, toText } from './store';
 
 const item = (change: Partial<Item> = {}): Item => ({
   id: 'a',
@@ -35,10 +35,31 @@ describe('categories', () => {
     expect(cleared.items[2]).toStrictEqual(item({ id: 'c' }));
   });
 
-  it('sets the items of a deleted category to none', () => {
+  it('puts the items of a deleted category at the bottom of none', () => {
     const next = dataReducer(data, { type: 'deleteCategory', categoryId: 1 });
     expect(next.categories).toEqual([{ id: 2, name: 'Work' }]);
-    expect(next.items).toStrictEqual([item(), item({ id: 'b', categoryId: 2 }), item({ id: 'c' })]);
+    expect(next.items).toStrictEqual([item({ id: 'b', categoryId: 2 }), item({ id: 'c' }), item()]);
+  });
+
+  it('show tasks with none first, then each category in order', () => {
+    expect(inOrder(data).map((i) => i.id)).toEqual(['c', 'a', 'b']);
+    const moved = dataReducer(data, { type: 'moveCategory', categoryId: 2, step: -1 });
+    expect(inOrder(moved).map((i) => i.id)).toEqual(['c', 'b', 'a']);
+    expect(dataReducer(data, { type: 'moveCategory', categoryId: 1, step: -1 })).toBe(data);
+  });
+
+  it('carry a task into the next or previous one past the end', () => {
+    const state = (d: Data) => inOrder(d).map((i) => `${i.id}${i.categoryId ?? 0}`);
+    const move = (d: Data, type: 'moveUp' | 'moveDown', id: string) => dataReducer(d, { type, id });
+    expect(state(move(data, 'moveDown', 'c'))).toEqual(['c1', 'a1', 'b2']);
+    expect(state(move(data, 'moveUp', 'b'))).toEqual(['c0', 'a1', 'b1']);
+    expect(move(data, 'moveUp', 'c')).toBe(data);
+    expect(move(data, 'moveDown', 'b')).toBe(data);
+  });
+
+  it('can be empty and still take a task', () => {
+    const start: Data = { items: [item()], categories: [{ id: 1, name: 'Home' }, { id: 2, name: 'Work' }] };
+    expect(dataReducer(start, { type: 'moveDown', id: 'a' }).items).toEqual([item({ categoryId: 1 })]);
   });
 
   it('are saved with the items, and unknown ids are dropped', () => {
@@ -69,12 +90,13 @@ describe('reducer', () => {
     ]);
   });
 
-  it('swaps an item with the one shown below it, which need not be adjacent', () => {
+  it('swaps an item with the one above or below it, except at the ends', () => {
     const items = [item(), item({ id: 'b' }), item({ id: 'c' })];
-    const ids = (belowId: string) => reducer(items, { type: 'moveDown', id: 'a', belowId }).map((i) => i.id);
-    expect(ids('b')).toEqual(['b', 'a', 'c']);
-    expect(ids('c')).toEqual(['c', 'b', 'a']);
-    expect(ids('missing')).toEqual(['a', 'b', 'c']);
+    const ids = (type: 'moveUp' | 'moveDown', id: string) => reducer(items, { type, id }).map((i) => i.id);
+    expect(ids('moveDown', 'a')).toEqual(['b', 'a', 'c']);
+    expect(ids('moveUp', 'c')).toEqual(['a', 'c', 'b']);
+    expect(ids('moveUp', 'a')).toEqual(['a', 'b', 'c']);
+    expect(ids('moveDown', 'c')).toEqual(['a', 'b', 'c']);
   });
 
   it('clears done when an item is hidden', () => {

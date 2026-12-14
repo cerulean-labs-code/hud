@@ -1,14 +1,15 @@
 import { type ReactNode, useCallback, useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react';
 import { AddForm } from './components/AddForm';
+import { CategoryHeading } from './components/CategoryHeading';
 import { CategoryModal } from './components/CategoryModal';
-import { FilterModal } from './components/FilterModal';
 import { ExportButton } from './components/ExportButton';
 import { Guide } from './components/Guide';
 import { ItemRow } from './components/ItemRow';
 import { ResetButton } from './components/ResetButton';
 import { StylePicker } from './components/StylePicker';
 import {
-  type Action, type Item, load, loadHidden, loadHideHeader, reducer, save, saveHidden, saveHideHeader, sinkDone, toText,
+  type Action, inOrder, type Item, load, loadCollapsed, loadHideHeader, reducer, save, saveCollapsed,
+  saveHideHeader, sections, sinkDone, toText,
 } from './store';
 import { loadTheme, saveTheme, themes } from './themes';
 import { useSinking } from './useSinking';
@@ -16,20 +17,21 @@ import { useSinking } from './useSinking';
 export function App() {
   const [data, dispatch] = useReducer(reducer, undefined, load);
   const { items, categories } = data;
-  // The id of the item whose category is being chosen.
+  // The id of the new item whose category is being chosen.
   const [categorizing, setCategorizing] = useState<string | null>(null);
   const [view, setView] = useState<'today' | 'edit' | 'guide' | 'style'>('today');
   const [theme, setTheme] = useState(loadTheme);
   const [hideHeader, setHideHeader] = useState(loadHideHeader);
-  const [hidden, setHidden] = useState(loadHidden);
-  const [filtering, setFiltering] = useState(false);
+  const [collapsed, setCollapsed] = useState(loadCollapsed);
+  // The category whose delete button has been tapped once.
+  const [confirming, setConfirming] = useState<number | null>(null);
   const showAll = view === 'edit';
   const [justCompleted, setJustCompleted] = useState<string | null>(null);
   const sinking = useSinking(view);
 
   useEffect(() => save(data), [data]);
   useEffect(() => saveHideHeader(hideHeader), [hideHeader]);
-  useEffect(() => saveHidden(hidden), [hidden]);
+  useEffect(() => saveCollapsed(collapsed), [collapsed]);
 
   // Moving a row in the page restarts its theme's entrance animation, so skip to the end of it.
   const moved = useRef(false);
@@ -50,7 +52,13 @@ export function App() {
     const completing =
       action.type === 'toggleDone' && !items.find((item) => item.id === action.id)?.done;
     if (completing) navigator.vibrate?.(20);
-    if (action.type === 'moveDown') moved.current = true;
+    setConfirming(null);
+    if (action.type === 'moveUp' || action.type === 'moveDown') {
+      moved.current = true;
+      // A task moved into a closed section opens it, so it does not vanish.
+      const into = reducer(data, action).items.find((item) => item.id === action.id);
+      if (into) open(into.categoryId ?? 0);
+    }
     setJustCompleted(completing ? action.id : null);
     if (action.type !== 'toggleDone') dispatch(action);
     else if (!completing) sinking.undo(action.id, () => dispatch(action));
@@ -61,24 +69,27 @@ export function App() {
     }
   }
 
-  const toggleHidden = (id: number) =>
-    setHidden((ids) => (ids.has(id) ? new Set([...ids].filter((other) => other !== id)) : new Set(ids).add(id)));
+  const toggle = (id: number) => {
+    setConfirming(null);
+    setCollapsed((ids) => (ids.has(id) ? new Set([...ids].filter((other) => other !== id)) : new Set(ids).add(id)));
+  };
+  const open = (id: number) => setCollapsed((ids) => new Set([...ids].filter((other) => other !== id)));
 
   const reset = useCallback(() => {
     navigator.vibrate?.(60);
     dispatch({ type: 'reset' });
   }, []);
 
-  const visible = showAll
-    ? items.filter((item) => !hidden.has(item.categoryId ?? 0))
-    : sinkDone(items.filter((item) => item.onList), sinking.waiting);
+  const ordered = inOrder(data);
+  // The main screen has no headings, and finished tasks sink to the bottom.
+  const today = sinkDone(ordered.filter((item) => item.onList), sinking.waiting);
   const { Effects, icons } = theme;
 
   function go(target: typeof view) {
     setView(target);
     setJustCompleted(null);
     setCategorizing(null);
-    setFiltering(false);
+    setConfirming(null);
     window.scrollTo(0, 0);
   }
 
@@ -88,11 +99,30 @@ export function App() {
     </button>
   );
 
-  const row = (item: Item, index: number) => (
+  const row = (item: Item) => (
     <ItemRow key={item.id} item={item} showAll={showAll} theme={theme}
-      justCompleted={justCompleted === item.id} belowId={visible[index + 1]?.id}
-      onAction={handle} onCategory={setCategorizing} />
+      justCompleted={justCompleted === item.id}
+      isFirst={item.id === ordered[0].id && item.categoryId === undefined}
+      isLast={item.id === ordered.at(-1)?.id && item.categoryId === categories.at(-1)?.id}
+      onAction={handle} />
   );
+
+  // Headings and tasks share one list, so a task that changes section keeps its row.
+  const editList = categories.length === 0 ? ordered.map(row) : sections(data).flatMap(({ category, items }, i) => {
+    const id = category?.id ?? 0;
+    const isOpen = !collapsed.has(id);
+    return [
+      <CategoryHeading key={`category-${id}`} category={category} open={isOpen} icons={icons}
+        isFirst={i === 1} isLast={i === categories.length} confirming={confirming === id}
+        onToggle={() => toggle(id)} onConfirm={() => setConfirming(id)}
+        onAction={(action) => {
+          handle(action);
+          // Ids can be used again, and a new category should start out open.
+          if (action.type === 'deleteCategory') open(action.categoryId);
+        }} />,
+      ...(isOpen ? items.map(row) : []),
+    ];
+  });
 
   const categorized = items.find((item) => item.id === categorizing);
 
@@ -118,11 +148,7 @@ export function App() {
                 {navButton('Back', icons.back, 'today')}
                 <ResetButton onReset={reset} />
                 <div className="group">
-                <button type="button" className="chip filter" aria-label="Filter by category"
-                  aria-haspopup="dialog" data-set={hidden.size > 0} onClick={() => setFiltering(true)}>
-                  {hidden.size > 0 ? icons.filtered : icons.filter}
-                </button>
-                  <ExportButton text={toText(items)} icons={icons} />
+                <ExportButton text={toText(ordered)} icons={icons} />
                   {navButton('Style', icons.style, 'style')}
                   {navButton('How to use', icons.help, 'guide')}
                 </div>
@@ -147,17 +173,19 @@ export function App() {
           <>
           {showAll && (
             <AddForm label="New task" buttonLabel="Add task" icon={icons.add} onAdd={(title) => {
-              handle({ type: 'add', id: crypto.randomUUID(), title });
-              // A new task has no category, so show those or it would not appear.
-              if (title.trim() && hidden.has(0)) toggleHidden(0);
+              if (!title.trim()) return;
+              const id = crypto.randomUUID();
+              handle({ type: 'add', id, title });
+              setCategorizing(id);
             }} />
           )}
 
           <ul className="list">
-            {visible.map(row)}
-            {visible.length === 0 && (
+            {showAll ? editList : today.map(row)}
+            {(showAll ? items.length === 0 : today.length === 0) && (
               <li className="empty">
-                {showAll && items.length > 0 ? 'The filter is hiding every task.' : items.length === 0 ? showAll ? 'No tasks yet. Add one above.' : `No tasks yet. Tap the ${hideHeader ? 'line above' : 'edit button'} to add one.` : 'Nothing on today’s list.'}
+                {items.length > 0 ? 'Nothing on today’s list.' : showAll ? 'No tasks yet. Add one above.'
+                  : `No tasks yet. Tap the ${hideHeader ? 'line above' : 'edit button'} to add one.`}
               </li>
             )}
           </ul>
@@ -168,16 +196,10 @@ export function App() {
           <CategoryModal item={categorized} categories={categories} icons={icons}
             onSelect={(categoryId) => handle({ type: 'setCategory', id: categorized.id, categoryId })}
             onAdd={(name) => handle({ type: 'addCategory', id: categorized.id, name })}
-            onDelete={(categoryId) => {
-              handle({ type: 'deleteCategory', categoryId });
-              // Ids can be used again, and a new category should start out shown.
-              if (hidden.has(categoryId)) toggleHidden(categoryId);
-            }}
-            onClose={() => setCategorizing(null)} />
-        )}
-        {filtering && (
-          <FilterModal categories={categories} hidden={hidden} icons={icons} onToggle={toggleHidden}
-            onClose={() => setFiltering(false)} />
+            onClose={() => {
+              open(categorized.categoryId ?? 0);
+              setCategorizing(null);
+            }} />
         )}
       </main>
     </>

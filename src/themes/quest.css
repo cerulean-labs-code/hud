@@ -282,6 +282,9 @@
 }
 [data-theme='quest'] .row[data-on-list='true']:has(.row-tools) .tile { filter: none; }
 
+/* Category headings */
+[data-theme='quest'] .category-name { color: var(--accent); font-family: 'Cinzel', Georgia, serif; font-weight: 900; text-shadow: 0 2px 2px #000; }
+
 @keyframes q-unfurl { from { opacity: 0; transform: translateY(14px) scale(0.96); } }
 @keyframes q-glint { 50% { filter: brightness(1.6); } }
 @keyframes q-strike-home { 25% { transform: scale(0.95); } 55% { transform: scale(1.04); filter: brightness(1.8); } }

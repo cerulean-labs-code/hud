@@ -237,6 +237,10 @@
 [data-theme='arcade'] .row[data-on-list='true']:has(.row-tools)::before { background: #4a3cc0; }
 [data-theme='arcade'] .row[data-on-list='true']:has(.row-tools) .tile { filter: none; }
 
+/* Category headings */
+[data-theme='arcade'] .category-name { color: var(--accent); font-family: var(--display); font-weight: 400; font-size: 0.8rem; text-shadow: 2px 2px 0 #000; }
+[data-theme='arcade'] .category-head .tile.delete { background: var(--red); color: #fff; }
+
 @keyframes a-drop { from { opacity: 0; transform: translateY(-20px); } }
 @keyframes a-march { to { background-position: 24px 0; } }
 @keyframes a-blink { 60% { opacity: 0.3; } }

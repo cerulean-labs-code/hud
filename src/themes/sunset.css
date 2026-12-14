@@ -214,6 +214,9 @@
 [data-theme='sunset'] .row[data-on-list='true']:has(.row-tools) .tile { filter: none; }
 [data-theme='sunset'] .row[data-on-list='true']:has(.row-tools) .tile:not(:last-of-type) { border-color: #fff; }
 
+/* Category headings */
+[data-theme='sunset'] .category-name { color: #ffd36b; font-weight: 600; text-shadow: 0 0 8px rgb(255 79 163 / 0.9), 0 0 3px #000; }
+
 @keyframes s-glide { from { opacity: 0; transform: translateX(-40px); } }
 @keyframes s-wave { to { transform: translateX(100%); } }
 @keyframes s-ripple { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(1.07, 1.5); } }

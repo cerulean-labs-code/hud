@@ -175,6 +175,10 @@
 /* Edit screen: tasks on today's list are highlighted. */
 [data-theme='dojo'] .row[data-on-list='true']:has(.row-tools) { background: var(--grain), #f3bba9; color: var(--text); }
 
+/* Category headings */
+[data-theme='dojo'] .category-name { font-family: 'Kaushan Script', Georgia, serif; font-weight: 400; font-size: 1.3rem; }
+[data-theme='dojo'] .category-head .tile.delete { border-color: var(--accent); background: var(--accent); }
+
 @keyframes d-settle { from { opacity: 0; transform: translateY(-12px) rotate(-1.5deg); } }
 @keyframes d-bow { 35% { transform: translateY(3px); } }
 @keyframes d-slash {

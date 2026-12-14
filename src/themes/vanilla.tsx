@@ -15,10 +15,7 @@ export const vanilla: Theme = {
   themeColor: '#e8e8e8',
   completeMs: 300,
   icons: {
-    tag: icon('M3 3h8l10 10-8 8L3 11zM7.500 7v.500', 2.5),
-    tagged: icon('M3 3h8l10 10-8 8L3 11zM7.500 7v.500', 2.5),
-    filter: icon('M3 4h18l-7 8.500V19l-4 2v-8.500z'),
-    filtered: icon('M3 4h18l-7 8.500V19l-4 2v-8.500z'),
+    moveUp: icon('M12 19V5M6 11l6-6 6 6', 3.5),
     moveDown: icon('M12 5v14M6 13l6 6 6-6', 3.5),
     bookmark: icon('M6 4h12v17l-6-5-6 5z', 2.5),
     bookmarked: icon('M6 4h12v17l-6-5-6 5z', 2.5),

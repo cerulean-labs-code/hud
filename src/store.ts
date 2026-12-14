@@ -1,6 +1,6 @@
 /**
  * "Library" items are shown to the user as routines. `onList` is false for items hidden from today's list.
- * The order of the array is the order on screen.
+ * Tasks are shown category by category; the order of the array is the order within each category.
  */
 export interface Item {
   id: string;
@@ -27,21 +27,55 @@ export type Action =
   | { type: 'toggleDone'; id: string }
   | { type: 'toggleOnList'; id: string }
   | { type: 'toggleLibrary'; id: string }
-  /** Swaps with `belowId`, the next item on screen. */
-  | { type: 'moveDown'; id: string; belowId: string }
+  /** Past the end of its category, a task goes on into the next one. */
+  | { type: 'moveUp'; id: string }
+  | { type: 'moveDown'; id: string }
   | { type: 'remove'; id: string }
   | { type: 'reset' }
   | { type: 'setCategory'; id: string; categoryId: number | undefined }
   /** Adds a category and gives it to the item `id`. */
   | { type: 'addCategory'; id: string; name: string }
+  | { type: 'moveCategory'; categoryId: number; step: 1 | -1 }
   | { type: 'deleteCategory'; categoryId: number };
 
-type CategoryAction = Extract<Action, { type: 'setCategory' | 'addCategory' | 'deleteCategory' }>;
+type CategoryAction = Extract<Action, {
+  type: 'moveUp' | 'moveDown' | 'setCategory' | 'addCategory' | 'moveCategory' | 'deleteCategory';
+}>;
 
 const withCategory = (item: Item, categoryId: number | undefined): Item => {
   const { categoryId: _, ...rest } = item;
   return categoryId === undefined ? rest : { ...rest, categoryId };
 };
+
+/** The list as sections: tasks with no category first, then each category in turn. */
+export function sections({ items, categories }: Data) {
+  return [undefined, ...categories].map((category) => ({
+    category,
+    items: items.filter((item) => item.categoryId === category?.id),
+  }));
+}
+
+/** Every task, in the order shown. */
+export const inOrder = (data: Data) => sections(data).flatMap((section) => section.items);
+
+function moveItem(data: Data, id: string, step: 1 | -1): Data {
+  const all = sections(data);
+  const from = all.findIndex((section) => section.items.some((item) => item.id === id));
+  if (from < 0) return data;
+  const index = all[from].items.findIndex((item) => item.id === id);
+  const item = all[from].items[index];
+  const neighbor = all[from].items[index + step];
+  if (neighbor) {
+    const items = data.items.map((other) => (other === item ? neighbor : other === neighbor ? item : other));
+    return { ...data, items };
+  }
+  const next = all[from + step];
+  if (!next) return data;
+  // Coming from above it joins at the top, and from below at the bottom.
+  const moved = withCategory(item, next.category?.id);
+  const rest = data.items.filter((other) => other !== item);
+  return { ...data, items: step === 1 ? [moved, ...rest] : [...rest, moved] };
+}
 
 export function reducer(data: Data, action: Action): Data {
   const { items, categories } = data;
@@ -49,6 +83,18 @@ export function reducer(data: Data, action: Action): Data {
     items.map((item) => (matches(item) ? withCategory(item, categoryId) : item));
 
   switch (action.type) {
+    case 'moveUp':
+      return moveItem(data, action.id, -1);
+    case 'moveDown':
+      return moveItem(data, action.id, 1);
+    case 'moveCategory': {
+      const from = categories.findIndex((category) => category.id === action.categoryId);
+      const to = from + action.step;
+      if (from < 0 || !categories[to]) return data;
+      const moved = [...categories];
+      [moved[from], moved[to]] = [moved[to], moved[from]];
+      return { items, categories: moved };
+    }
     case 'setCategory':
       return { categories, items: assign((item) => item.id === action.id, action.categoryId) };
     case 'addCategory': {
@@ -57,11 +103,17 @@ export function reducer(data: Data, action: Action): Data {
       const id = Math.max(0, ...categories.map((category) => category.id)) + 1;
       return { categories: [...categories, { id, name }], items: assign((item) => item.id === action.id, id) };
     }
-    case 'deleteCategory':
+    case 'deleteCategory': {
+      // Its tasks join the bottom of "None".
+      const belongs = (item: Item) => item.categoryId === action.categoryId;
       return {
         categories: categories.filter((category) => category.id !== action.categoryId),
-        items: assign((item) => item.categoryId === action.categoryId, undefined),
+        items: [
+          ...items.filter((item) => !belongs(item)),
+          ...items.filter(belongs).map((item) => withCategory(item, undefined)),
+        ],
       };
+    }
     default:
       return { categories, items: itemsReducer(items, action) };
   }
@@ -83,14 +135,6 @@ function itemsReducer(items: Item[], action: Exclude<Action, CategoryAction>): I
       return update(action.id, (item) => ({ ...item, onList: !item.onList, done: false }));
     case 'toggleLibrary':
       return update(action.id, (item) => ({ ...item, inLibrary: !item.inLibrary }));
-    case 'moveDown': {
-      const from = items.findIndex((item) => item.id === action.id);
-      const to = items.findIndex((item) => item.id === action.belowId);
-      if (from < 0 || to < 0) return items;
-      const moved = [...items];
-      [moved[from], moved[to]] = [moved[to], moved[from]];
-      return moved;
-    }
     case 'remove':
       return items.filter((item) => item.id !== action.id);
     case 'reset':
@@ -168,15 +212,15 @@ const HIDE_HEADER_KEY = 'hud-hide-header';
 export const loadHideHeader = () => localStorage.getItem(HIDE_HEADER_KEY) === 'true';
 export const saveHideHeader = (hide: boolean) => localStorage.setItem(HIDE_HEADER_KEY, String(hide));
 
-const HIDDEN_KEY = 'hud-hidden-categories';
+const COLLAPSED_KEY = 'hud-collapsed-categories';
 
-/** Ids of the categories filtered out of the edit screen, with 0 for "None". */
-export function loadHidden(): ReadonlySet<number> {
+/** Ids of the categories closed on the edit screen, with 0 for "None". */
+export function loadCollapsed(): ReadonlySet<number> {
   try {
-    const ids = JSON.parse(localStorage.getItem(HIDDEN_KEY) ?? '[]');
+    const ids = JSON.parse(localStorage.getItem(COLLAPSED_KEY) ?? '[]');
     return new Set(Array.isArray(ids) ? ids.filter(Number.isInteger) : []);
   } catch {
     return new Set();
   }
 }
-export const saveHidden = (ids: ReadonlySet<number>) => localStorage.setItem(HIDDEN_KEY, JSON.stringify([...ids]));
+export const saveCollapsed = (ids: ReadonlySet<number>) => localStorage.setItem(COLLAPSED_KEY, JSON.stringify([...ids]));

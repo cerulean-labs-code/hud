@@ -344,6 +344,9 @@
 [data-theme='cyberpunk'] .row[data-on-list='true']:has(.row-tools)::after { background: var(--accent); box-shadow: inset 5px 0 var(--accent); }
 [data-theme='cyberpunk'] .row[data-on-list='true']:has(.row-tools) .tile { background: #8fe3ff; }
 
+/* Category headings */
+[data-theme='cyberpunk'] .category-name { color: var(--accent); font-family: 'Orbitron', var(--font); font-weight: 800; font-size: 0.95rem; letter-spacing: 0.08em; text-transform: uppercase; text-shadow: 0 0 8px var(--glow); }
+
 @keyframes cp-boot {
   from { opacity: 0; transform: translateX(-24px); clip-path: inset(-12px 100% -12px -12px); }
   to { clip-path: inset(-12px -12px -12px -12px); }
